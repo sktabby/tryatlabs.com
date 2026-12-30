@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AR Friendship Band</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext x='16' y='24' font-size='26' text-anchor='middle'%3E%F0%9F%92%97%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <!-- Purely decorative, aria-hidden — no effect on layout logic or content. -->
+  <div class="deco-hearts" aria-hidden="true">
+    <span class="deco-heart h1">💗</span>
+    <span class="deco-heart h2">✨</span>
+    <span class="deco-heart h3">💫</span>
+    <span class="deco-heart h4">💕</span>
+    <span class="deco-heart h5">🌸</span>
+  </div>
+
+  <div class="app">
+    <header class="app-header">
+      <h1>AR Friendship Band</h1>
+      <p class="subtitle">Wear a virtual friendship band on your wrist, live, in your browser.</p>
+    </header>
+
+    <div class="stage">
+      <div class="video-wrap">
+        <video id="video" autoplay playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <div id="status" class="status">Click "Open Camera" to start.</div>
+        <div id="captureFlash" class="capture-flash"></div>
+        <button
+          id="captureBtn"
+          class="shutter-btn"
+          disabled
+          title="Take a photo"
+          aria-label="Take a photo"
+        ></button>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="control-row">
+        <button id="startBtn" class="btn btn-primary">Open Camera</button>
+        <button id="stopBtn" class="btn btn-secondary" disabled>Stop Camera</button>
+        <button id="switchCameraBtn" class="btn btn-secondary" disabled>
+          Switch Camera (Front/Back)
+        </button>
+      </div>
+
+      <div class="control-row">
+        <label>Band text</label>
+        <div id="textPresets" class="chip-row">
+          <button type="button" class="chip selected" data-text="BEST FRIEND">Best Friend</button>
+          <button type="button" class="chip" data-text="BFF">BFF</button>
+          <button type="button" class="chip" data-text="LOVE">Love</button>
+          <button type="button" class="chip" data-text="FAMILY">Family</button>
+          <button type="button" class="chip" data-text="FOREVER">Forever</button>
+          <button type="button" class="chip" data-text="My Madammjii">My Madammjii</button>
+          <button type="button" class="chip" data-text="Taramsa">Taramsa</button>
+          <button type="button" class="chip" data-text="Chili mili">Chili mili</button>
+          <button type="button" class="chip" data-text="Thatt Emojii">Thatt Emojii</button>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <label for="bandText">Or type your own</label>
+        <input id="bandText" type="text" maxlength="24" value="BEST FRIEND" placeholder="Type embossed text..." />
+      </div>
+
+      <div class="control-row">
+        <label for="textSize">Text size</label>
+        <input id="textSize" type="range" min="36" max="112" step="2" value="36" />
+        <span id="textSizeValue" class="range-value">36px</span>
+      </div>
+
+      <div class="control-row">
+        <label>Band style</label>
+        <div id="styleChips" class="chip-row">
+          <button type="button" class="chip selected" data-style="smooth">Smooth Silicone</button>
+          <button type="button" class="chip" data-style="braided">Braided</button>
+          <button type="button" class="chip" data-style="beaded">Beaded</button>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <label>Band color</label>
+        <div id="swatches" class="swatches">
+          <button class="swatch selected" data-color="#e53935" style="--swatch-color:#e53935" title="Red"></button>
+          <button class="swatch" data-color="#1e88e5" style="--swatch-color:#1e88e5" title="Blue"></button>
+          <button class="swatch" data-color="#fdd835" style="--swatch-color:#fdd835" title="Yellow"></button>
+          <button class="swatch" data-color="#00acc1" style="--swatch-color:#00acc1" title="Cyan"></button>
+          <button class="swatch" data-color="#43a047" style="--swatch-color:#43a047" title="Green"></button>
+          <button class="swatch" data-color="#ec407a" style="--swatch-color:#ec407a" title="Pink"></button>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <label for="bandSize">Band size</label>
+        <input id="bandSize" type="range" min="0.5" max="1.8" step="0.01" value="1.25" />
+        <span id="bandSizeValue" class="range-value">125%</span>
+      </div>
+
+      <div class="control-row">
+        <label for="bandFit">Slide on arm</label>
+        <input id="bandFit" type="range" min="-0.2" max="0.4" step="0.01" value="0" />
+        <span id="bandFitValue" class="range-value">0.00</span>
+      </div>
+
+      <p class="hint">
+        Tip: keep your whole hand in view (fingers included, not just your forearm) —
+        the tracker needs to see your hand shape to figure out where your wrist is.
+        If the band floats above your arm instead of wrapping around it, drag
+        <strong>Band size</strong> up until the ring's hole matches your arm's
+        thickness, then use <strong>Slide on arm</strong> to move it up/down
+        your forearm until it sits right on your wrist. Your band text shows
+        on every style — embossed on Smooth and Braided, and spelled out
+        with alphabet beads on Beaded, like a real name bracelet.
+      </p>
+    </div>
+
+    <div class="preview-section">
+      <div class="preview-header">
+        <h2>3D Preview</h2>
+        <p class="preview-hint">Drag to rotate — see the band from every angle, no camera needed.</p>
+      </div>
+      <div class="preview-wrap">
+        <canvas id="previewCanvas"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
