@@ -3,7 +3,9 @@ import { ENV } from "../constants/env.js";
 
 export function AdsProvider({ children }) {
   useEffect(() => {
-    // Only load after AdSense approval + only in production
+    // The build-time prerender must not record visits or bake ad/analytics tags into the HTML.
+    if (window.__PRERENDER__) return;
+    // Only in production
     if (!ENV.IS_PROD) return;
     if (!ENV.ADSENSE_CLIENT) return;
 

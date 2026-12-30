@@ -1,6 +1,7 @@
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useRef, useState } from "react";
 import { BRAND } from "../../app/constants/brand.js";
+import { LEARN_URL } from "../../app/constants/urls.js";
 
 export default function Header() {
   const location = useLocation();
@@ -42,7 +43,9 @@ export default function Header() {
           {/* Desktop Nav */}
           <nav className="nav">
             <NavLink to="/" className="nav__link">Home</NavLink>
+            <NavLink to="/marketplace" className="nav__link">Marketplace</NavLink>
             <NavLink to="/labs" className="nav__link">Labs</NavLink>
+            <a href={LEARN_URL} className="nav__link">Learn ↗</a>
             <NavLink to="/contact" className="nav__link">Contact</NavLink>
           </nav>
 
@@ -73,7 +76,9 @@ export default function Header() {
 
             <div className="mnav__panel">
               <NavLink to="/" onClick={() => setMOpen(false)} className="mnav__link">Home</NavLink>
+              <NavLink to="/marketplace" onClick={() => setMOpen(false)} className="mnav__link">Marketplace</NavLink>
               <NavLink to="/labs" onClick={() => setMOpen(false)} className="mnav__link">Labs</NavLink>
+              <a href={LEARN_URL} className="mnav__link">🪐 Learning Universe</a>
               <NavLink to="/contact" onClick={() => setMOpen(false)} className="mnav__link">Contact</NavLink>
 
               <div className="mnav__divider" />

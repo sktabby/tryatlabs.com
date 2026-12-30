@@ -1,9 +1,12 @@
 import React from "react";
+import { SeoHead } from "../seo/SeoHead.jsx";
+import { SITE } from "../app/site.config.js";
 import ToolsHub from "../components/common/ToolsHub.jsx";
 
 export default function Contact() {
   return (
     <main className="contactPage">
+      <SeoHead title="Contact" description="Contact TryAtLabs about the developer tools, a problem you found or a custom web project." canonical={`${SITE.baseUrl}/contact`} />
       <section className="contactWrap">
 
         <header className="contactHeader">

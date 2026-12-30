@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import JSZip from "jszip";
 import ToolShell from "../shared/ToolShell.jsx";
 import { canvasToBlob, downloadBlob, fileToImage, niceBytes, drawToCanvas, clamp } from "../shared/imageUtils.jsx";
 
@@ -10,8 +11,8 @@ export default function BatchProcessor() {
 
   const [mode, setMode] = useState("compress"); // compress | resize | convert
   const [format, setFormat] = useState("image/webp");
-  const [quality, setQuality] = useState(0.8);
-  const [maxW, setMaxW] = useState(1600);
+  const [quality, setQuality] = useState(0.75);
+  const [maxW, setMaxW] = useState(2000);
 
   const totalBytes = useMemo(() => files.reduce((a, f) => a + (f.size || 0), 0), [files]);
 
@@ -31,27 +32,14 @@ export default function BatchProcessor() {
     let tw = ow;
     let th = oh;
 
-    if (mode === "compress") {
-      const mw = clamp(Number(maxW) || ow, 64, 8000);
+    if (mode !== "convert") {
+      const mw = clamp(Number(maxW) || ow, 16, 8000);
       const s = ow > mw ? mw / ow : 1;
-      tw = Math.round(ow * s);
-      th = Math.round(oh * s);
+      tw = Math.max(1, Math.round(ow * s));
+      th = Math.max(1, Math.round(oh * s));
     }
 
-    if (mode === "resize") {
-      const mw = clamp(Number(maxW) || ow, 64, 8000);
-      const s = ow > mw ? mw / ow : 1;
-      tw = Math.round(ow * s);
-      th = Math.round(oh * s);
-    }
-
-    if (mode === "convert") {
-      // keep original size
-      tw = ow;
-      th = oh;
-    }
-
-    const canvas = drawToCanvas(img, tw, th);
+    const canvas = drawToCanvas(img, tw, th, { mime: format });
     const blob = await canvasToBlob(canvas, format, quality);
     if (!blob) throw new Error("Export failed");
 
@@ -70,8 +58,20 @@ export default function BatchProcessor() {
 
     try {
       const results = [];
+      const used = new Set();
+      const failed = [];
       for (const f of files) {
-        const r = await processOne(f);
+        let r;
+        try {
+          r = await processOne(f);
+        } catch {
+          failed.push(f.name);
+          continue;
+        }
+        // Two photos with the same name must not overwrite each other in the ZIP.
+        const [, stem, ext] = r.name.match(/^(.*)(\.[^.]+)$/);
+        for (let n = 2; used.has(r.name); n++) r.name = `${stem}-${n}${ext}`;
+        used.add(r.name);
         results.push({
           name: r.name,
           before: f.size,
@@ -80,6 +80,7 @@ export default function BatchProcessor() {
         });
       }
       setDone(results);
+      if (failed.length) setErr(`Could not process: ${failed.join(", ")}`);
     } catch (e) {
       setErr(e?.message || "Batch processing failed.");
     } finally {
@@ -87,12 +88,15 @@ export default function BatchProcessor() {
     }
   };
 
-  const downloadAll = () => {
-    done.forEach((d) => downloadBlob(d.blob, d.name));
+  const downloadAll = async () => {
+    const zip = new JSZip();
+    done.forEach((d) => zip.file(d.name, d.blob));
+    // Images are already compressed, so only bundle them.
+    downloadBlob(await zip.generateAsync({ type: "blob", compression: "STORE" }), "tryatlabs-images.zip");
   };
 
   return (
-    <ToolShell title="Batch Processor" description="Process multiple images and download outputs—clean and fast.">
+    <ToolShell title="Batch Processor" description="Compress, resize or convert many pictures with the same settings and download them in one ZIP.">
       <div className="tool">
         <div className="row">
           <label className="label">
@@ -112,13 +116,13 @@ export default function BatchProcessor() {
 
         <div className="row row--split">
           <div className="seg">
-            <button className={`segBtn ${mode === "compress" ? "active" : ""}`} onClick={() => setMode("compress")}>
+            <button className={`segBtn ${mode === "compress" ? "active" : ""}`} onClick={() => { setMode("compress"); setFormat("image/webp"); setQuality(0.75); setMaxW(2000); }}>
               Compress
             </button>
-            <button className={`segBtn ${mode === "resize" ? "active" : ""}`} onClick={() => setMode("resize")}>
+            <button className={`segBtn ${mode === "resize" ? "active" : ""}`} onClick={() => { setMode("resize"); setFormat("image/jpeg"); setQuality(0.92); setMaxW(1200); }}>
               Resize
             </button>
-            <button className={`segBtn ${mode === "convert" ? "active" : ""}`} onClick={() => setMode("convert")}>
+            <button className={`segBtn ${mode === "convert" ? "active" : ""}`} onClick={() => { setMode("convert"); setQuality(0.92); }}>
               Convert
             </button>
           </div>
@@ -164,7 +168,7 @@ export default function BatchProcessor() {
             {busy ? "Processing…" : "Process batch"}
           </button>
           <button className="btn btn--ghost" onClick={downloadAll} disabled={!done.length}>
-            Download all
+            Download all (ZIP)
           </button>
         </div>
 
@@ -182,7 +186,7 @@ export default function BatchProcessor() {
                 <div className="mono">{d.name}</div>
                 <div>{niceBytes(d.before)}</div>
                 <div>{niceBytes(d.after)}</div>
-                <div>{Math.max(0, Math.round((1 - d.after / d.before) * 100))}%</div>
+                <div>{d.after < d.before ? `${Math.round((1 - d.after / d.before) * 100)}%` : "Larger"}</div>
                 <div>
                   <button className="btn btn--tiny" onClick={() => downloadBlob(d.blob, d.name)}>
                     Download

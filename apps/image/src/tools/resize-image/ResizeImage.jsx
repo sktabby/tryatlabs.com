@@ -41,8 +41,10 @@ export default function ResizeImage() {
       setOrig({ w: img.naturalWidth, h: img.naturalHeight });
       setW(img.naturalWidth);
       setH(img.naturalHeight);
-    } catch {
-      setErr("Could not load image.");
+    } catch (e2) {
+      setFile(null);
+      setPreviewUrl("");
+      setErr(e2.message);
     }
   };
 
@@ -76,14 +78,10 @@ export default function ResizeImage() {
         tw = Math.max(1, Math.round(Number(w) || 1));
         th = Math.max(1, Math.round(Number(h) || 1));
 
-        if (keep) {
-          const r = orig.w / orig.h;
-          th = Math.max(1, Math.round(tw / r));
-          setH(th);
-        }
       }
 
-      const canvas = drawToCanvas(img, tw, th);
+      if (tw > 12000 || th > 12000) throw new Error("Choose 12,000 pixels or less for each side.");
+      const canvas = drawToCanvas(img, tw, th, { mime: format });
       const blob = await canvasToBlob(canvas, format, quality);
       if (!blob) throw new Error("Export failed");
 
@@ -98,7 +96,7 @@ export default function ResizeImage() {
   return (
     <ToolShell
       title="Resize Image"
-      description="Resize images by pixels or scale with high-quality output. Works fully in your browser."
+      description="Change the width and height of a picture in pixels or by a percentage."
     >
       <div className="tool">
         <div className="row">
@@ -169,10 +167,11 @@ export default function ResizeImage() {
                 max="1"
                 step="0.01"
                 value={quality}
+                disabled={format === "image/png"}
                 onChange={(e) => setQuality(Number(e.target.value))}
               />
               <span className="rangeVal">
-                {Math.round(quality * 100)}%
+                {format === "image/png" ? "Lossless" : `${Math.round(quality * 100)}%`}
               </span>
             </label>
           </div>
@@ -186,7 +185,12 @@ export default function ResizeImage() {
                 className="input"
                 type="number"
                 value={w}
-                onChange={(e) => setW(e.target.value)}
+                min="1"
+                max="12000"
+                onChange={(e) => {
+                  setW(e.target.value);
+                  if (keep && orig.w) setH(Math.max(1, Math.round((Number(e.target.value) || 0) * (orig.h / orig.w))));
+                }}
               />
             </label>
 
@@ -205,7 +209,10 @@ export default function ResizeImage() {
               <input
                 type="checkbox"
                 checked={keep}
-                onChange={(e) => setKeep(e.target.checked)}
+                onChange={(e) => {
+                  setKeep(e.target.checked);
+                  if (e.target.checked && orig.w) setH(Math.max(1, Math.round((Number(w) || 0) * (orig.h / orig.w))));
+                }}
               />
               <span>Keep ratio</span>
             </label>

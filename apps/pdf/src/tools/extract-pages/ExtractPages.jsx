@@ -279,7 +279,7 @@ export default function ExtractPages() {
           <div className="previewBody" ref={previewWrapRef}>
             {thumb ? (
               <div className="previewFrame">
-                <img className="previewImg" src={thumb} alt="PDF preview" />
+                <img className="previewImg" src={thumb} alt="PDF preview" loading="lazy" decoding="async" />
                 {thumbBusy && <div className="previewOverlay">Rendering…</div>}
               </div>
             ) : (

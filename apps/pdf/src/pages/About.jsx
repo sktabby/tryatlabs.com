@@ -6,8 +6,8 @@ export default function About() {
   return (
     <>
       <SeoHead
-        title={`About — ${SITE.name}`}
-        description="Learn more about TryAtLabs PDF, our privacy-first approach, and why our tools run fully in your browser."
+        title="About — Free, Private, In-Browser PDF Tools"
+        description="Learn about TryAtLabs PDF: free, privacy-first PDF tools that run fully in your browser. No uploads — your files never leave your device."
         canonical={`${SITE.url}/about`}
       />
 
@@ -27,7 +27,9 @@ export default function About() {
 
           <p>
             We focus on <b>speed</b>, <b>clean UI</b>, and <b>privacy</b>.
-            No uploads. No tracking. No clutter.
+            Your documents are not uploaded. We use Google Analytics to count visits
+            and may show ads to keep the tools free; neither receives your files. See our{" "}
+            <a href="https://tryatlabs.com/privacy">privacy policy</a>.
           </p>
 
           <p>

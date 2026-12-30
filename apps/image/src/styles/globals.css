@@ -1,5 +1,6 @@
 *{ box-sizing:border-box; }
 html,body{ margin:0; padding:0; }
+body{ font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
 a{ color:inherit; text-decoration:none; }
 button, input, select{ font: inherit; }
 img{ max-width:100%; }
@@ -519,3 +520,22 @@ img{ max-width:100%; }
     grid-template-columns: 1fr;
   }
 }
+
+/* Guide under each tool, and text on the home page */
+.guide{ margin-top: 18px; padding: 22px; line-height: 1.7; }
+.guide h2{ margin: 24px 0 8px; font-size: 18px; }
+.guide h3{ margin: 16px 0 4px; font-size: 15px; }
+.guide p{ margin: 0 0 8px; }
+.guide ol, .guide ul{ margin: 0; padding-left: 20px; }
+.guide li{ margin: 6px 0; }
+.guide a{ text-decoration: underline; }
+.guide__scroll{ overflow-x: auto; }
+.guide table{ width: 100%; border-collapse: collapse; font-size: 14px; }
+.guide th, .guide td{ text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+.sizeQuick{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.seg{ flex-wrap: wrap; }
+.segBtn:disabled{ opacity: .5; cursor: not-allowed; }
+.select option{ color: #111; }
+.toolShell__aside .card, .toolShell__grid > .card > .ci-tool{ padding: 16px; }
+.ci-actions{ flex-wrap: wrap; gap: 10px; }
+.ci-controls{ grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)) !important; }

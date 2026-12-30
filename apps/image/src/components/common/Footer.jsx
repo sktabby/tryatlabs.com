@@ -164,14 +164,16 @@ export default function Footer() {
             <div className="ftSection">
               <div className="ftLabel">Privacy</div>
               <div className="ftText">
-                Most tools run locally in your browser. Your content is not stored or tracked unless explicitly stated.
+                Your pictures stay on your device. The website uses Google Analytics and ads.{" "}
+                <a className="ftLink" href="https://tryatlabs.com/privacy">Privacy policy</a>
               </div>
             </div>
 
             <div className="ftSection">
               <div className="ftLabel">Terms</div>
               <div className="ftText">
-                Tools are provided as-is for general utility purposes. Users are responsible for how outputs are used.
+                Tools are provided as-is. Check the result before you send it.{" "}
+                <a className="ftLink" href="https://tryatlabs.com/terms">Terms</a>
               </div>
             </div>
 
@@ -180,8 +182,8 @@ export default function Footer() {
 
               <div className="ftContactRow">
                 <span>📧</span>
-                <a className="ftLink" href="mailto:contact@tryatlabs.com">
-                  contact@tryatlabs.com
+                <a className="ftLink" href="mailto:tryatlabs@gmail.com">
+                  tryatlabs@gmail.com
                 </a>
               </div>
 

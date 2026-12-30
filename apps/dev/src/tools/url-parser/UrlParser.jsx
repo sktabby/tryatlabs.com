@@ -1,8 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { SITE, DEV_TOOLS } from "../../app/site.config.js";
-import { SeoHead } from "../../seo/SeoHead.jsx";
-import { toolJsonLd } from "../../seo/jsonld.js";
+import { DEV_TOOLS } from "../../app/site.config.js";
 import { Card, CopyButton, FieldLabel, Row, TextArea, Button, Input } from "../shared/ui.jsx";
 import "./UrlParser.css";
 
@@ -40,13 +38,16 @@ export default function UrlParser() {
 
   const [url, setUrl] = useState("");
   const [out, setOut] = useState(null);
+  const [err, setErr] = useState("");
 
   const parse = () => {
     try {
-      const u = new URL(url);
+      const u = new URL(url.trim());
       setOut(u);
+      setErr("");
     } catch {
       setOut(null);
+      setErr("This is not a complete URL. Include the start, such as https://");
     }
   };
 
@@ -60,6 +61,7 @@ export default function UrlParser() {
         port: out.port,
         pathname: out.pathname,
         search: out.search,
+        params: [...out.searchParams].map(([name, value]) => ({ name, value })),
         hash: out.hash,
       },
       null,
@@ -69,10 +71,10 @@ export default function UrlParser() {
 
   const faq = [
     { q: "What does this tool do?", a: "It breaks a URL into its core components like protocol, host, path, query string, and hash." },
-    { q: "Does it validate URLs?", a: "Yes. If the URL constructor fails, the tool simply won’t return parsed output." },
+    { q: "Does it validate URLs?", a: "Yes. If the address is not a complete URL, you see a message instead of a result." },
     { q: "Does it send my URL anywhere?", a: "No. Everything runs locally in your browser." },
     { q: "Why is my URL not parsing?", a: "It may be missing protocol (like https://). Try including the full URL." },
-    { q: "Does it extract query parameters individually?", a: "This version shows the raw search string. We can extend it to split params if needed." },
+    { q: "Does it extract query parameters individually?", a: "Yes. Each parameter is listed by name with its decoded value, and repeated names are kept." },
     { q: "Does it support localhost URLs?", a: "Yes, as long as they are valid URLs." },
     { q: "Can I use it for API debugging?", a: "Yes, it’s useful for quickly checking path and query values." },
     { q: "Does it work offline?", a: "Yes. After loading once, it runs entirely in your browser." },
@@ -90,17 +92,6 @@ export default function UrlParser() {
 
   return (
     <>
-      <SeoHead
-        title={tool.title}
-        description={tool.description}
-        canonical={`${SITE.baseUrl}/tools/${tool.slug}`}
-        jsonLd={toolJsonLd({
-          title: tool.title,
-          description: tool.description,
-          url: `${SITE.baseUrl}/tools/${tool.slug}`,
-        })}
-      />
-
       <script type="application/ld+json">{JSON.stringify(faqJsonLd)}</script>
 
       <Card
@@ -127,8 +118,9 @@ export default function UrlParser() {
             onClick={() => {
               setUrl("");
               setOut(null);
+              setErr("");
             }}
-            disabled={!url.trim() && !out}
+            disabled={!url.trim() && !out && !err}
           >
             Clear
           </Button>
@@ -148,6 +140,8 @@ export default function UrlParser() {
                 />
               </div>
             </div>
+
+            {err ? <div className="toolErr" role="alert">{err}</div> : null}
 
             <div className="upGap" />
 

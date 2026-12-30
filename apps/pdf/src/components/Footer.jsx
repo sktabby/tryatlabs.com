@@ -32,6 +32,10 @@ export default function Footer() {
               className="footerStatic__link"
             >
               Visit TryAtLabs
+            </a>{" "}
+            ·{" "}
+            <a href="https://tryatlabs.com/privacy" className="footerStatic__link">
+              Privacy Policy
             </a>
           </p>
         </div>

@@ -4,7 +4,6 @@ import { SeoHead } from "../../seo/SeoHead.jsx";
 import { websiteJsonLd } from "../../seo/jsonld.js";
 import { SITE } from "../../app/site.config.js";
 import { TEXT_TOOLS } from "../../tools/index.jsx";
-import AdSlot from "../../components/ads/AdSlot.jsx";
 import { TOOL_ICONS } from "../../tools/index.jsx";
 import "./Home.css";
 
@@ -28,7 +27,7 @@ export default function Home() {
   return (
     <>
       <SeoHead
-        title={`${SITE.name} • Fast, Free, Browser-Based`}
+        title="Free Text Tools Online — Word Counter, Case Converter & More | TryAtLabs"
         description={SITE.description}
         canonical={`${SITE.url}/`}
         jsonLd={websiteJsonLd()}
@@ -119,7 +118,7 @@ export default function Home() {
                   <div className="toolName">{t.name}</div>
 
                   <Link
-                    to={`/tools/${t.slug}`}
+                    to={`/tools/${t.slug}/`}
                     className="toolOpenBtn"
                   >
                     Open
@@ -133,8 +132,6 @@ export default function Home() {
           ))}
         </div>
 
-
-        {/* Inline ad between grids/sections */}
 
         <div className="contentCard aboutCard">
   <h2 className="contentTitle">About TryAtLabs</h2>
@@ -151,33 +148,23 @@ export default function Home() {
     </li>
   </ul>
 
-  {!open && (
-    <button
-      className="btn btnGhost aboutReadMore"
-      onClick={() => setOpen(true)}
-      type="button"
-    >
-      Read more
-    </button>
-  )}
+  <h2 className="contentTitle" style={{ marginTop: 22 }}>Which tool do I need?</h2>
+  <ul className="aboutList">
+    <li>Writing to a limit? Use <Link to="/tools/word-counter/">Word Counter</Link> to check words and characters as you edit.</li>
+    <li>Pasted from a PDF or email? <Link to="/tools/remove-extra-spaces/">Remove Extra Spaces</Link> clears double spaces and gaps.</li>
+    <li>Typed with Caps Lock on? <Link to="/tools/text-case-converter/">Text Case Converter</Link> fixes it without retyping.</li>
+    <li>Received an edited version? <Link to="/tools/diff-checker/">Compare Texts</Link> highlights the words that changed.</li>
+    <li>Have a list with repeats? <Link to="/tools/find-replace-remove-duplicates/">Find, Replace &amp; Remove Duplicates</Link> keeps one copy of each line.</li>
+    <li>Publishing a page? <Link to="/tools/slug-generator/">Slug Generator</Link> turns its title into a clean web address.</li>
+  </ul>
 
-  {open && (
-    <>
-      <ul className="aboutList aboutListSecondary">
-        <li>
-          Includes a growing collection of text utilities such as formatting, cleanup,
-          comparison, and extraction tools.
-        </li>
-        <li>
-          Each tool is focused on solving real-world problems with minimal steps and clear output.
-        </li>
-        <li>
-          Designed with a privacy-first mindset, ensuring predictable behavior and reliable
-          performance across use cases.
-        </li>
-      </ul>
-    </>
-  )}
+  <h2 className="contentTitle" style={{ marginTop: 22 }}>What happens to your text</h2>
+  <p>
+    The tools work inside your browser. The text you enter is not uploaded to our servers or saved, and it
+    disappears when you close or reload the page, so copy your result first. The website itself uses Google
+    Analytics and may show ads, as explained in our{" "}
+    <a href="https://tryatlabs.com/privacy">privacy policy</a>.
+  </p>
 </div>
 
       </section>

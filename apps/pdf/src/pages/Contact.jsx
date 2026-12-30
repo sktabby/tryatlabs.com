@@ -6,8 +6,8 @@ export default function Contact() {
   return (
     <>
       <SeoHead
-        title={`Contact — ${SITE.name}`}
-        description="Contact TryAtLabs PDF for feedback, support, or partnerships."
+        title="Contact Us"
+        description="Contact TryAtLabs PDF for feedback, support, feature requests or partnerships. We read every message and typically reply within 24–48 hours."
         canonical={`${SITE.url}/contact`}
       />
 

@@ -1,8 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { SITE, DEV_TOOLS } from "../../app/site.config.js";
-import { SeoHead } from "../../seo/SeoHead.jsx";
-import { toolJsonLd } from "../../seo/jsonld.js";
+import { DEV_TOOLS } from "../../app/site.config.js";
 import { Card, CopyButton, FieldLabel, Row, TextArea, Button } from "../shared/ui.jsx";
 import "./LoremIpsumGenerator.css";
 
@@ -58,11 +56,11 @@ function makeParagraph() {
   for (let i = 0; i < sentences; i++) out.push(makeSentence());
   return out.join(" ");
 }
-function generateAdvancedLorem() {
-  const paras = randInt(2, 4);
-  const p = [];
-  for (let i = 0; i < paras; i++) p.push(makeParagraph());
-  return p.join("\n\n");
+const MAX = { paragraphs: 20, sentences: 100, words: 1000 };
+function generateLorem(unit, amount) {
+  if (unit === "paragraphs") return Array.from({ length: amount }, makeParagraph).join("\n\n");
+  if (unit === "sentences") return Array.from({ length: amount }, makeSentence).join(" ");
+  return cap(Array.from({ length: amount }, () => pick(WORDS)).join(" ")) + ".";
 }
 
 function InfoSection({ title, children }) {
@@ -100,6 +98,14 @@ export default function LoremIpsumGenerator() {
   const tool = DEV_TOOLS.find((t) => t.slug === "lorem-ipsum-generator");
 
   const [text, setText] = useState(LOREM);
+  const [unit, setUnit] = useState("paragraphs");
+  const [amount, setAmount] = useState("3");
+
+  const generate = () => {
+    const n = Math.max(1, Math.min(MAX[unit], Math.floor(Number(amount)) || 1));
+    setAmount(String(n));
+    setText(generateLorem(unit, n));
+  };
 
   const output = useMemo(() => text, [text]);
   const canClear = useMemo(() => !!text.trim(), [text]);
@@ -110,7 +116,7 @@ export default function LoremIpsumGenerator() {
     { q: "Can I use it in production?", a: "Avoid it in production UI. It’s intended for mockups and drafts, not final user-facing copy." },
     { q: "Is this tool private?", a: "Yes. Everything runs locally in your browser—no server calls are made." },
     { q: "Why is it read-only sometimes?", a: "Some generators lock output. Here, you can still edit the text if you want to customize it." },
-    { q: "Can I generate paragraphs and longer text?", a: "This version keeps it simple. If you want configurable paragraphs/words, we can add controls later." },
+    { q: "Can I generate paragraphs and longer text?", a: "Yes. Choose paragraphs (up to 20), sentences (up to 100) or words (up to 1,000)." },
     { q: "Does it work offline?", a: "Yes—after the page loads once, it typically continues to work offline since it runs locally." },
     { q: "Does it store my text?", a: "No. It stays in browser memory only and is not uploaded." },
   ];
@@ -127,17 +133,6 @@ export default function LoremIpsumGenerator() {
 
   return (
     <>
-      <SeoHead
-        title={tool.title}
-        description={tool.description}
-        canonical={`${SITE.baseUrl}/tools/${tool.slug}`}
-        jsonLd={toolJsonLd({
-          title: tool.title,
-          description: tool.description,
-          url: `${SITE.baseUrl}/tools/${tool.slug}`,
-        })}
-      />
-
       <script type="application/ld+json">{JSON.stringify(faqJsonLd)}</script>
 
       <Card
@@ -150,7 +145,17 @@ export default function LoremIpsumGenerator() {
       >
         {/* TOP BAR */}
         <Row className="liTabs">
-          <Button onClick={() => setText(generateAdvancedLorem())}>Generate</Button>
+          <Button onClick={generate}>Generate</Button>
+
+          <label className="toolOpt">
+            Amount
+            <input className="toolNum" type="number" min="1" max={MAX[unit]} value={amount} onChange={(e) => setAmount(e.target.value)} />
+          </label>
+          <select className="toolNum toolSel" aria-label="Unit" value={unit} onChange={(e) => setUnit(e.target.value)}>
+            <option value="paragraphs">paragraphs</option>
+            <option value="sentences">sentences</option>
+            <option value="words">words</option>
+          </select>
 
           <div className="liTabsSpacer" />
 

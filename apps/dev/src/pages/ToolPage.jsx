@@ -7,6 +7,7 @@ import { SeoHead } from "../seo/SeoHead.jsx";
 import { breadcrumbJsonLd, toolJsonLd } from "../seo/jsonld.js";
 import { DEV_TOOL_COMPONENTS } from "../tools/index.jsx";
 import"../styles/Toolpage.css"
+import { EXAMPLES } from "../tools/examples.js";
 import ToolsHub from "../components/common/ToolsHub.jsx";
 
 export default function ToolPage() {
@@ -19,6 +20,7 @@ export default function ToolPage() {
     return (
       <div className="section">
         <div className="sectionHead">
+          <SeoHead title="Tool not found" noindex />
           <h1 className="h2">Tool not found</h1>
           <p className="muted">This tool doesn’t exist (yet).</p>
           <Link className="btnGhost" to="/">
@@ -29,6 +31,7 @@ export default function ToolPage() {
     );
   }
 
+  const example = EXAMPLES[slug];
   const canonical = `${SITE.baseUrl}/tools/${tool.slug}`;
   const jsonLd = [
     breadcrumbJsonLd([
@@ -52,6 +55,17 @@ export default function ToolPage() {
 
         <div className="toolStage">
           <ToolComp />
+          <section className="toolExample">
+            <h2>Worked example</h2>
+            <p>{example.intro}</p>
+            <strong>Input</strong>
+            <pre>{example.input}</pre>
+            <strong>Result</strong>
+            <pre>{example.output}</pre>
+            <p>{example.note}</p>
+            <h2>Common mistakes</h2>
+            <ul>{example.mistakes.map((m) => <li key={m}>{m}</li>)}</ul>
+          </section>
         </div>
  <ToolsHub />
       

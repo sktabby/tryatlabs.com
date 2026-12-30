@@ -37,13 +37,13 @@ export default function Header() {
               <span className="navLink navDropdownBtn">Text Tools</span>
 
               <div className="navDropdownMenu">
-                <NavLink to="/tools/word-counter" className="dropdownLink">Word Counter</NavLink>
-                <NavLink to="/tools/text-case-converter" className="dropdownLink">Case Converter</NavLink>
-                <NavLink to="/tools/remove-extra-spaces" className="dropdownLink">Remove Spaces</NavLink>
-                <NavLink to="/tools/slug-generator" className="dropdownLink">Slug Generator</NavLink>
-                <NavLink to="/tools/markdown-preview" className="dropdownLink">Markdown Preview</NavLink>
-                <NavLink to="/tools/email-extractor" className="dropdownLink">Email Extractor</NavLink>
-                <NavLink to="/tools/find-replace-remove-duplicates" className="dropdownLink">Find & Replace</NavLink>
+                <NavLink to="/tools/word-counter/" className="dropdownLink">Word Counter</NavLink>
+                <NavLink to="/tools/text-case-converter/" className="dropdownLink">Case Converter</NavLink>
+                <NavLink to="/tools/remove-extra-spaces/" className="dropdownLink">Remove Spaces</NavLink>
+                <NavLink to="/tools/slug-generator/" className="dropdownLink">Slug Generator</NavLink>
+                <NavLink to="/tools/markdown-preview/" className="dropdownLink">Markdown Preview</NavLink>
+                <NavLink to="/tools/email-extractor/" className="dropdownLink">Email Extractor</NavLink>
+                <NavLink to="/tools/find-replace-remove-duplicates/" className="dropdownLink">Find & Replace</NavLink>
               </div>
             </div>
 
@@ -76,11 +76,11 @@ export default function Header() {
         <nav className="drawerNav">
           <NavLink to="/" className="drawerLink">Home</NavLink>
 
-          <NavLink to="/tools/word-counter" className="drawerLink">Word Counter</NavLink>
-          <NavLink to="/tools/text-case-converter" className="drawerLink">Case Converter</NavLink>
-          <NavLink to="/tools/remove-extra-spaces" className="drawerLink">Remove Spaces</NavLink>
-          <NavLink to="/tools/email-extractor" className="drawerLink">Email Extractor</NavLink>
-          <NavLink to="/tools/find-replace-remove-duplicates" className="drawerLink">Find & Replace</NavLink>
+          <NavLink to="/tools/word-counter/" className="drawerLink">Word Counter</NavLink>
+          <NavLink to="/tools/text-case-converter/" className="drawerLink">Case Converter</NavLink>
+          <NavLink to="/tools/remove-extra-spaces/" className="drawerLink">Remove Spaces</NavLink>
+          <NavLink to="/tools/email-extractor/" className="drawerLink">Email Extractor</NavLink>
+          <NavLink to="/tools/find-replace-remove-duplicates/" className="drawerLink">Find & Replace</NavLink>
 
           <a className="drawerLink" href="https://tryatlabs.com" target="_blank" rel="noreferrer">
            tryatlabs.com

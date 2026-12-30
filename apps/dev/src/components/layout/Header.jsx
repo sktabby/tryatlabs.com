@@ -131,14 +131,24 @@ export default function Header({ open, setOpen, items = [] }) {
         <nav className="mobileDrawerNav">
           <NavLink to="/" className="drawerLink">Home</NavLink>
 
-          {/* ✅ Mobile "All Tools" dropdown */}
-       
-
-     
+          <button
+            className="drawerLink drawerToolsBtn"
+            type="button"
+            aria-expanded={toolsOpen}
+            onClick={() => setToolsOpen((v) => !v)}
+          >
+            All Tools {toolsOpen ? "▴" : "▾"}
+          </button>
+          {toolsOpen
+            ? items.map((t) => (
+                <NavLink key={t.slug} to={`/tools/${t.slug}`} className="drawerLink drawerToolLink">
+                  {t.title}
+                </NavLink>
+              ))
+            : null}
           <NavLink to="/about" className="drawerLink">About</NavLink>
           <NavLink to="/contact" className="drawerLink">Contact</NavLink>
-          <NavLink to="/team" className="drawerLink">Team</NavLink>
-          <NavLink to="/support" className="drawerLink">Support</NavLink>
+          <NavLink to="/faqs" className="drawerLink">FAQs</NavLink>
 
           <a className="drawerLink" href="https://tryatlabs.com" target="_blank" rel="noreferrer">
             TryAtLabs.com

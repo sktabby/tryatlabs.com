@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import ToolShell from "../shared/ToolShell.jsx";
 import {
   canvasToBlob,
@@ -25,6 +25,46 @@ export default function CropImage() {
   const [wP, setWP] = useState(80);
   const [hP, setHP] = useState(80);
 
+  const frameRef = useRef(null);
+  const drag = useRef(null);
+
+  // Keep the box inside the picture whatever moves it.
+  const place = (nx, ny, nw, nh) => {
+    const cw = clamp(nw, 5, 100);
+    const ch = clamp(nh, 5, 100);
+    setWP(cw);
+    setHP(ch);
+    setX(clamp(nx, 0, 100 - cw));
+    setY(clamp(ny, 0, 100 - ch));
+  };
+
+  const setShape = (ratio) => {
+    if (!orig.w) return;
+    // Largest centred box with this width:height ratio.
+    const r = ratio / (orig.w / orig.h);
+    const nw = r >= 1 ? 100 : 100 * r;
+    const nh = r >= 1 ? 100 / r : 100;
+    place((100 - nw) / 2, (100 - nh) / 2, nw, nh);
+  };
+
+  const startDrag = (e) => {
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { kind: e.target.dataset.handle ? "size" : "move", px: e.clientX, py: e.clientY, x, y, wP, hP };
+  };
+  const moveDrag = (e) => {
+    const d = drag.current;
+    if (!d) return;
+    const box = frameRef.current.getBoundingClientRect();
+    const dx = ((e.clientX - d.px) / box.width) * 100;
+    const dy = ((e.clientY - d.py) / box.height) * 100;
+    if (d.kind === "size") place(d.x, d.y, Math.min(d.wP + dx, 100 - d.x), Math.min(d.hP + dy, 100 - d.y));
+    else place(d.x + dx, d.y + dy, d.wP, d.hP);
+  };
+  const endDrag = () => {
+    drag.current = null;
+  };
+
   const [format, setFormat] = useState("image/jpeg");
   const [quality, setQuality] = useState(0.92);
 
@@ -43,8 +83,10 @@ export default function CropImage() {
       setY(10);
       setWP(80);
       setHP(80);
-    } catch {
-      setErr("Could not load image.");
+    } catch (e2) {
+      setFile(null);
+      setPreviewUrl("");
+      setErr(e2.message);
     }
   };
 
@@ -80,7 +122,8 @@ export default function CropImage() {
         sx,
         sy,
         sw: safeW,
-        sh: safeH
+        sh: safeH,
+        mime: format
       });
 
       const blob = await canvasToBlob(canvas, format, quality);
@@ -97,7 +140,7 @@ export default function CropImage() {
   return (
     <ToolShell
       title="Crop Image"
-      description="Precise crop controls with a clean, reliable output."
+      description="Drag the box over the part you want, or choose a square, portrait, passport or wide shape."
     >
       <div className="tool">
         <div className="row">
@@ -123,7 +166,7 @@ export default function CropImage() {
 
         {previewUrl && (
           <div className="preview preview--crop">
-            <div className="cropFrame">
+            <div className="cropFrame" ref={frameRef}>
               <img src={previewUrl} alt="Image crop preview" />
               <div
                 className="cropBox"
@@ -133,7 +176,13 @@ export default function CropImage() {
                   width: `${wP}%`,
                   height: `${hP}%`
                 }}
-              />
+                onPointerDown={startDrag}
+                onPointerMove={moveDrag}
+                onPointerUp={endDrag}
+                onPointerCancel={endDrag}
+              >
+                <span className="cropHandle" data-handle="1" />
+              </div>
             </div>
           </div>
         )}
@@ -174,6 +223,21 @@ export default function CropImage() {
           </label>
         </div>
 
+        <div className="row">
+          <div className="seg" role="group" aria-label="Crop shape">
+            {[["Square 1:1", 1], ["Portrait 4:5", 4 / 5], ["Passport 35:45", 35 / 45], ["Wide 16:9", 16 / 9]].map(([label, r]) => (
+              <button key={label} type="button" className="segBtn" disabled={!file} onClick={() => setShape(r)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          {file ? (
+            <span className="chip">
+              Result: {Math.round((wP / 100) * orig.w)}×{Math.round((hP / 100) * orig.h)}
+            </span>
+          ) : null}
+        </div>
+
         <div className="row grid4">
           <label className="labelSm">
             X (%)
@@ -184,9 +248,9 @@ export default function CropImage() {
               max="95"
               step="1"
               value={x}
-              onChange={(e) => setX(Number(e.target.value))}
+              onChange={(e) => place(Number(e.target.value), y, wP, hP)}
             />
-            <span className="rangeVal">{x}%</span>
+            <span className="rangeVal">{Math.round(x)}%</span>
           </label>
 
           <label className="labelSm">
@@ -198,9 +262,9 @@ export default function CropImage() {
               max="95"
               step="1"
               value={y}
-              onChange={(e) => setY(Number(e.target.value))}
+              onChange={(e) => place(x, Number(e.target.value), wP, hP)}
             />
-            <span className="rangeVal">{y}%</span>
+            <span className="rangeVal">{Math.round(y)}%</span>
           </label>
 
           <label className="labelSm">
@@ -212,9 +276,9 @@ export default function CropImage() {
               max="100"
               step="1"
               value={wP}
-              onChange={(e) => setWP(Number(e.target.value))}
+              onChange={(e) => place(x, y, Number(e.target.value), hP)}
             />
-            <span className="rangeVal">{wP}%</span>
+            <span className="rangeVal">{Math.round(wP)}%</span>
           </label>
 
           <label className="labelSm">
@@ -226,9 +290,9 @@ export default function CropImage() {
               max="100"
               step="1"
               value={hP}
-              onChange={(e) => setHP(Number(e.target.value))}
+              onChange={(e) => place(x, y, wP, Number(e.target.value))}
             />
-            <span className="rangeVal">{hP}%</span>
+            <span className="rangeVal">{Math.round(hP)}%</span>
           </label>
         </div>
 

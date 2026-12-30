@@ -6,6 +6,11 @@ import "./TimestampGenerator.css";
 function toUnixSeconds(date) {
   return Math.floor(date.getTime() / 1000);
 }
+// "YYYY-MM-DDTHH:mm:ss" in the visitor's own time zone, which is how the box is read back.
+function localIsoNow() {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
+}
 function toUnixMillis(date) {
   return date.getTime();
 }
@@ -37,7 +42,7 @@ function FAQItem({ q, a }) {
 }
 
 export default function TimestampGenerator() {
-  const [iso, setIso] = useState(() => new Date().toISOString().slice(0, 19));
+  const [iso, setIso] = useState(() => localIsoNow());
   const [ts, setTs] = useState(String(Math.floor(Date.now() / 1000)));
 
   const isoResult = useMemo(() => {
@@ -69,7 +74,7 @@ export default function TimestampGenerator() {
     { q: "Seconds vs milliseconds — how do I know?", a: "Seconds are usually 10 digits, milliseconds are usually 13 digits. This tool also auto-detects based on size." },
     { q: "Why does the “Human” value look different on other machines?", a: "Human-readable output depends on your device locale and timezone. ISO output is consistent." },
     { q: "What timezone is ISO using here?", a: "ISO format uses UTC (ends with Z when full). Your local time may differ depending on timezone." },
-    { q: "Why is my ISO input called “local-ish”?", a: "Because a plain ISO string without timezone can be interpreted slightly differently by browsers. It’s best for quick conversions." },
+    { q: "Which time zone is my date read in?", a: "A date typed without a time zone is read as your device’s local time. Add Z at the end for UTC, or an offset such as +05:30." },
     { q: "Can I paste a timestamp with spaces?", a: "Yes, trimming is applied. Just avoid extra non-numeric characters." },
     { q: "Does this tool support future dates?", a: "Yes. UNIX timestamps work for future dates as long as your browser Date supports it." },
     { q: "Is anything uploaded to a server?", a: "No. Everything runs inside your browser." },
@@ -110,7 +115,7 @@ export default function TimestampGenerator() {
               variant="soft"
               disabled={!canClear}
               onClick={() => {
-                setIso(new Date().toISOString().slice(0, 19));
+                setIso(localIsoNow());
                 setTs(String(Math.floor(Date.now() / 1000)));
               }}
             >
@@ -155,7 +160,7 @@ export default function TimestampGenerator() {
             <div className="mutedTiny tsHuman"></div>
 
             <Row className="tsActions">
-              <Button variant="soft" onClick={() => setIso(new Date().toISOString().slice(0, 19))}>
+              <Button variant="soft" onClick={() => setIso(localIsoNow())}>
                 Now
               </Button>
             </Row>
@@ -204,7 +209,7 @@ export default function TimestampGenerator() {
           </div>
 
           <div className="tsQuickRow">
-            <Button variant="soft" onClick={() => setIso(new Date().toISOString().slice(0, 19))}>
+            <Button variant="soft" onClick={() => setIso(localIsoNow())}>
               Now (ISO)
             </Button>
             <Button variant="soft" onClick={() => setTs(String(Math.floor(Date.now() / 1000)))}>
@@ -257,8 +262,8 @@ export default function TimestampGenerator() {
           </InfoSection>
 
           <InfoSection title="Limitations">
-            Plain ISO strings without timezone can be interpreted differently by different environments.
-            For exact timezone handling, always include a timezone offset in the input.
+            A date typed without a time zone is read as local time on your device, so the same text gives a different
+            timestamp in another country. Add Z or an offset such as +05:30 when the zone matters.
           </InfoSection>
 
           <InfoSection title="Privacy Note">

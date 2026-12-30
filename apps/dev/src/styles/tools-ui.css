@@ -140,3 +140,20 @@
   .toolArea .ta,
   .toolArea .in{ min-height: 180px; }
 }
+
+/* Options in tool bars */
+.toolOpt{ display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:700; }
+.toolOpt span{ font-weight:500; opacity:.7; }
+.toolNum{ width:76px; padding:7px 9px; border-radius:10px; border:1px solid var(--border); background:rgba(0,0,0,.28); color:inherit; font:inherit; }
+.toolSel{ width:auto; }
+.toolSel option{ color:#111; }
+.toolErr{ margin-top:10px; color:#ffb4b4; font-weight:700; font-size:13px; }
+
+/* Worked example under each tool */
+.toolExample{ margin-top:18px; padding:20px; border:1px solid var(--border); border-radius:22px; line-height:1.7; }
+.toolExample h2{ margin:0 0 8px; font-size:18px; }
+.toolExample h2:not(:first-child){ margin-top:22px; }
+.toolExample p{ margin:0 0 10px; }
+.toolExample ul{ margin:0; padding-left:20px; }
+.toolExample li{ margin:6px 0; }
+.toolExample pre{ margin:6px 0 12px; padding:12px; border:1px solid var(--border); border-radius:12px; background:rgba(0,0,0,.25); white-space:pre-wrap; overflow-wrap:anywhere; font-size:13px; }

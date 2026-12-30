@@ -1,8 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { SITE, DEV_TOOLS } from "../../app/site.config.js";
-import { SeoHead } from "../../seo/SeoHead.jsx";
-import { toolJsonLd } from "../../seo/jsonld.js";
+import { DEV_TOOLS } from "../../app/site.config.js";
 import { Card, CopyButton, FieldLabel, Row, TextArea, Button } from "../shared/ui.jsx";
 import "./JsonFormatter.css";
 
@@ -164,17 +162,6 @@ export default function JsonFormatter() {
 
   return (
     <>
-      <SeoHead
-        title={tool.title}
-        description={tool.description}
-        canonical={`${SITE.baseUrl}/tools/${tool.slug}`}
-        jsonLd={toolJsonLd({
-          title: tool.title,
-          description: tool.description,
-          url: `${SITE.baseUrl}/tools/${tool.slug}`,
-        })}
-      />
-
       <script type="application/ld+json">{JSON.stringify(faqJsonLd)}</script>
 
       <Card

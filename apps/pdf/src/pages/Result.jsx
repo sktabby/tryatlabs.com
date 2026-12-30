@@ -1,7 +1,8 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Download } from "lucide-react";
 import { useMemo } from "react";
-import { PDF_TOOLS } from "../app/site.config.js";
+import { PDF_TOOLS, SITE } from "../app/site.config.js";
+import { SeoHead } from "../seo/SeoHead.jsx";
 import "../styles/result.css";
 
 function pickSuggestions(currentSlug, count = 6) {
@@ -26,6 +27,12 @@ export default function Result() {
   if (!state?.blobUrl) {
     return (
       <section className="section resultSection">
+        <SeoHead
+          title="Your file is ready"
+          description="Download the file you just processed. Everything stays on your device."
+          canonical={`${SITE.url}/result`}
+          robots="noindex,follow"
+        />
         <div className="card resultCard resultCard--expired">
           <div className="resultTop">
             <button className="btn btn--ghost" onClick={() => nav(-1)}>

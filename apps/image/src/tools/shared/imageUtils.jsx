@@ -16,6 +16,11 @@ export function extFromMime(mime = "") {
   return "img";
 }
 
+/** photo.png + "resized" + image/jpeg -> photo-resized.jpg */
+export function outputName(fileName, suffix, mime) {
+  return `${fileName.replace(/\.[^.]+$/, "")}-${suffix}.${extFromMime(mime)}`;
+}
+
 export function downloadBlob(blob, filename) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -24,46 +29,87 @@ export function downloadBlob(blob, filename) {
   document.body.appendChild(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 3000);
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
 export async function fileToImage(file) {
   const url = URL.createObjectURL(file);
+  const img = new Image();
   try {
-    const img = new Image();
-    img.decoding = "async";
-    img.loading = "eager";
-    img.src = url;
-    await new Promise((res, rej) => {
-      img.onload = () => res();
-      img.onerror = rej;
+    // Not img.decode(): that waits while the tab is in the background.
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = reject;
+      img.src = url;
     });
-    return img;
+  } catch {
+    throw new Error("This browser could not open that image. Try a JPG, PNG or WebP file.");
   } finally {
-    // keep url until draw completes in caller; caller can revoke if needed
+    URL.revokeObjectURL(url);
   }
+  // An SVG without a fixed size reports 0.
+  if (!img.naturalWidth || !img.naturalHeight) throw new Error("This image has no fixed size, so it cannot be processed.");
+  return img;
 }
 
+/** JPG has no transparency, so transparent areas need a colour or they turn black. */
 export function drawToCanvas(img, width, height, opts = {}) {
   const canvas = document.createElement("canvas");
-  canvas.width = Math.max(1, Math.floor(width));
-  canvas.height = Math.max(1, Math.floor(height));
-  const ctx = canvas.getContext("2d", { willReadFrequently: false });
-
-  // clean upscale/downscale
+  canvas.width = Math.max(1, Math.round(width));
+  canvas.height = Math.max(1, Math.round(height));
+  const ctx = canvas.getContext("2d");
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
 
-  const { sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight } = opts;
+  const { sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight, mime = "" } = opts;
+  if (mime === "image/jpeg") {
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
   ctx.drawImage(img, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-
   return canvas;
 }
 
-export function canvasToBlob(canvas, mime, quality) {
-  return new Promise((resolve) => {
-    canvas.toBlob((b) => resolve(b), mime, quality);
-  });
+export async function canvasToBlob(canvas, mime, quality) {
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, mime, quality));
+  if (!blob) throw new Error("The image is too large for this browser. Try a smaller size.");
+  // Some browsers cannot write WebP and quietly return a PNG instead.
+  if (blob.type !== mime) throw new Error("This browser cannot save that format. Choose JPG or PNG.");
+  return blob;
+}
+
+/**
+ * Best quality that fits in maxBytes. If even low quality is too big,
+ * the picture is made smaller step by step.
+ */
+export async function fitToSize(img, width, height, mime, maxBytes) {
+  let w = width;
+  let h = height;
+  for (let step = 0; step < 14; step++) {
+    const canvas = drawToCanvas(img, w, h, { mime });
+    const smallest = await canvasToBlob(canvas, mime, 0.4);
+    if (smallest.size <= maxBytes) {
+      let best = { blob: smallest, quality: 0.4, w: canvas.width, h: canvas.height };
+      let low = 0.4;
+      let high = 0.95;
+      for (let i = 0; i < 6; i++) {
+        const mid = (low + high) / 2;
+        const blob = await canvasToBlob(canvas, mime, mid);
+        if (blob.size <= maxBytes) {
+          best = { ...best, blob, quality: mid };
+          low = mid;
+        } else {
+          high = mid;
+        }
+      }
+      return best;
+    }
+    const shrink = Math.min(0.9, Math.max(0.5, Math.sqrt(maxBytes / smallest.size)));
+    if (w * shrink < 16 || h * shrink < 16) break;
+    w *= shrink;
+    h *= shrink;
+  }
+  throw new Error("That file size is too small for this image. Try a larger target.");
 }
 
 export function clamp(n, min, max) {

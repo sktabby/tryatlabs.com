@@ -1,0 +1,75 @@
+:root {
+  --ink: #17251f;
+  --soft: #50625a;
+  --line: #d5dfd9;
+  --paper: #f5f8f6;
+  --card: #ffffff;
+  --green: #0f5c46;
+  --tint: #e2efe9;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.65 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+a { color: var(--green); }
+.wrap { width: min(980px, 100% - 32px); margin: 0 auto; }
+:focus-visible { outline: 3px solid #e0a526; outline-offset: 2px; }
+
+.top { background: var(--card); border-bottom: 1px solid var(--line); }
+.top__row { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; line-height: 1.2; }
+.brand img { border-radius: 8px; }
+.currency { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--soft); }
+input, select { font: inherit; color: inherit; padding: 9px 11px; border: 1px solid #9db0a6; border-radius: 8px; background: #fff; }
+.currency select { padding: 6px 8px; }
+
+.page { padding: 28px 0 48px; }
+h1 { font-size: clamp(28px, 5vw, 42px); line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 10px; max-width: 20ch; }
+h2 { font-size: 21px; margin: 34px 0 10px; }
+h3 { font-size: 17px; margin: 20px 0 4px; }
+.lead { font-size: 19px; color: var(--soft); margin: 0 0 24px; max-width: 60ch; }
+.crumb { margin: 0 0 12px; font-size: 15px; }
+
+.cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.cards a { display: block; height: 100%; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; text-decoration: none; }
+.cards a:hover { border-color: var(--green); }
+.cards b { display: block; }
+.cards span { color: var(--soft); font-size: 15px; line-height: 1.45; }
+
+.calc { display: grid; grid-template-columns: 1.1fr 1fr; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--card); }
+.calc__in { padding: 24px; display: grid; gap: 20px; align-content: start; }
+.calc__out { padding: 24px; background: var(--green); color: #fff; }
+.field label { display: block; font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+.field select, .field input[type="date"] { width: 100%; }
+.field__row { display: flex; align-items: center; gap: 10px; }
+.field__row input { width: 170px; max-width: 55%; font-variant-numeric: tabular-nums; }
+.hint { color: var(--soft); font-size: 15px; overflow-wrap: anywhere; }
+input[type="range"] { width: 100%; padding: 0; border: 0; margin-top: 10px; accent-color: var(--green); height: 24px; }
+.reset { justify-self: start; font: inherit; font-size: 15px; padding: 7px 14px; border-radius: 8px; border: 1px solid #9db0a6; background: none; color: inherit; cursor: pointer; }
+.answer { margin: 0 0 22px; }
+.answer span { display: block; opacity: 0.85; }
+.answer strong { font-size: clamp(28px, 4.6vw, 40px); line-height: 1.2; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+dl { margin: 0; }
+dl div { display: flex; justify-content: space-between; gap: 14px; padding: 11px 0; border-top: 1px solid rgb(255 255 255 / 0.25); }
+dd { margin: 0; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.problem { font-size: 19px; margin: 0; }
+
+.years { margin-top: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.years summary { padding: 14px 18px; font-weight: 600; cursor: pointer; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 9px 18px; border-top: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+
+.guide { max-width: 720px; }
+.guide ul { padding-left: 22px; }
+.guide li { margin: 6px 0; }
+.formula { background: var(--tint); padding: 14px 16px; border-radius: 10px; }
+
+.foot { border-top: 1px solid var(--line); background: var(--card); padding: 26px 0; font-size: 15px; color: var(--soft); }
+.foot__links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 14px; }
+.foot p { margin: 0; max-width: 70ch; }
+
+@media (max-width: 760px) {
+  .calc { grid-template-columns: 1fr; }
+  .calc__in, .calc__out { padding: 18px; }
+  .currency span { display: none; }
+}

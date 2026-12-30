@@ -1,4 +1,6 @@
 import React, { useMemo, useState } from "react";
+import { SeoHead } from "../seo/SeoHead.jsx";
+import { SITE } from "../app/site.config.js";
 import ToolsHub from "../components/common/ToolsHub.jsx";
 
 function FaqItem({ q, a }) {
@@ -228,6 +230,7 @@ export default function Faqs() {
 
   return (
     <main className="faqPage">
+      <SeoHead title="Developer Tools FAQs" description="Practical answers about Base64, hashes, JWTs, timestamps, URLs, UUIDs, JSON, regex and other developer tools." canonical={`${SITE.baseUrl}/faqs`} />
       <section className="faqWrap">
         <header className="faqHeader">
           <h1 className="faqTitle">FAQs</h1>

@@ -78,6 +78,13 @@ export default function Header() {
           </NavLink>
 
           <NavLink
+            to="/guides"
+            className={({ isActive }) => `navItem ${isActive ? "navItem--active" : ""}`}
+          >
+            Guides
+          </NavLink>
+
+          <NavLink
             to="/about"
             className={({ isActive }) => `navItem ${isActive ? "navItem--active" : ""}`}
           >
@@ -135,6 +142,10 @@ export default function Header() {
             <div className="mDrawer__content">
               <Link className="mItem" to="/" onClick={() => setOpen(false)}>
                 Home
+              </Link>
+
+              <Link className="mItem" to="/guides" onClick={() => setOpen(false)}>
+                Guides
               </Link>
 
               <Link className="mItem" to="/about" onClick={() => setOpen(false)}>

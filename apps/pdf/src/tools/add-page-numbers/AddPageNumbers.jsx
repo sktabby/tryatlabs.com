@@ -211,7 +211,7 @@ export default function AddPageNumbers() {
             <div className="previewBody">
               {previewUrl ? (
                 <div className="previewFrame">
-                  <img className="previewImg" src={previewUrl} alt="PDF preview page 1" />
+                  <img className="previewImg" src={previewUrl} alt="PDF preview page 1" loading="lazy" decoding="async" />
 
                   {/* Overlay simulation */}
                   <div

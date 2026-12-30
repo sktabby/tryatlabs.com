@@ -4,7 +4,7 @@ export const SITE = {
   url: import.meta.env.VITE_SITE_URL || "https://text.tryatlabs.com",
   brand: "TryAtLabs",
   description:
-    "",
+    "Free online text tools: count words, change case, remove extra spaces, compare texts, make URL slugs, extract emails and preview Markdown.",
   ogImage: "/assets/og-default.png",
   themeColor: "#624b6e"
 };

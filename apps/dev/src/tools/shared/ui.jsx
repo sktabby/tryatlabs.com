@@ -18,6 +18,7 @@ export function TextArea({ value, onChange, placeholder, rows = 8 }) {
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
+      aria-label={placeholder}
       rows={rows}
       spellCheck={false}
     />
@@ -31,13 +32,14 @@ export function Input({ value, onChange, placeholder }) {
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
+      aria-label={placeholder}
       spellCheck={false}
     />
   );
 }
 
-export function Row({ children }) {
-  return <div className="row">{children}</div>;
+export function Row({ children, className = "" }) {
+  return <div className={`row ${className}`}>{children}</div>;
 }
 
 export function Button({ children, onClick, variant = "primary", disabled = false }) {
@@ -74,7 +76,7 @@ export function Card({ title, desc, children, right }) {
     <div className="glassCard">
       <div className="glassCardHead">
         <div>
-          <div className="glassTitle">{title}</div>
+          <h1 className="glassTitle">{title}</h1>
           {desc ? <div className="glassDesc">{desc}</div> : null}
         </div>
         {right ? <div className="glassRight">{right}</div> : null}

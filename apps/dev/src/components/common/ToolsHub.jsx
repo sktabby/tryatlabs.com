@@ -5,7 +5,8 @@ const HUB_LINKS = [
   { label: "Text Tools", href: "https://text.tryatlabs.com", desc: "Writing + formatting tools" },
   { label: "PDF Tools", href: "https://pdf.tryatlabs.com", desc: "Compress, merge, split PDFs" },
   { label: "Image Tools", href: "https://image.tryatlabs.com", desc: "Resize, crop, convert images" },
-  { label: "Dev Tools", href: "https://dev.tryatlabs.com", desc: "Developer utilities" },
+  { label: "Money Calculators", href: "https://calc.tryatlabs.com", desc: "EMI, SIP, GST and more" },
+  { label: "Learn", href: "https://learn.tryatlabs.com", desc: "Python, AI and ML lessons" },
 ];
 
 export default function ToolsHub({ title = "Explore the TryAtLabs Ecosystem" }) {

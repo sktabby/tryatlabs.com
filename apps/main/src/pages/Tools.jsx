@@ -9,6 +9,7 @@ import {
   TEXT_TOOLS_LINKS,
   IMAGE_TOOLS_LINKS,
   DEV_TOOLS_LINKS,
+  CALC_LINKS,
   toolUrl
 } from "../app/constants/urls.js";
 
@@ -27,6 +28,14 @@ function IconBadge({ type }) {
         <rect x="3" y="3" width="18" height="18" rx="3" />
         <path d="M3 16l5-5 4 4 3-3 6 6" />
         <circle cx="9" cy="9" r="1.5" />
+      </svg>
+    );
+
+  if (type === "calc")
+    return (
+      <svg viewBox="0 0 24 24">
+        <rect x="5" y="3" width="14" height="18" rx="2" />
+        <path d="M8 7h8M8 12h2M14 12h2M8 16h2M14 16h2" />
       </svg>
     );
 
@@ -115,6 +124,14 @@ export default function Tools() {
         desc: "Everyday dev helpers: tokens, encoding, UUIDs.",
         href: SUBDOMAINS.dev,
         items: DEV_TOOLS_LINKS
+      },
+      {
+        key: "calc",
+        type: "calc",
+        title: "Money Calculators",
+        desc: "Loans, savings, GST, discounts and percentages.",
+        href: SUBDOMAINS.calc,
+        items: CALC_LINKS
       }
     ],
     []
@@ -130,7 +147,7 @@ export default function Tools() {
     <>
       <SeoHead
         title="Tools"
-        description="Explore TryAtLabs tools: PDF, Image, Text, and Developer utilities — fast, browser-first, privacy-friendly."
+        description="Explore TryAtLabs tools: PDF, image, text and developer tools, plus EMI, SIP and GST calculators. Free and without sign-up."
         canonical={canonical}
       />
 

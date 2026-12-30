@@ -6,6 +6,7 @@ import {
   fileToImage,
   niceBytes,
   drawToCanvas,
+  fitToSize,
   clamp,
 } from "../shared/imageUtils.jsx";
 import "./compress-image.css";
@@ -38,7 +39,7 @@ export default function CompressImage() {
   const [reduction, setReduction] = useState(50); // 1..95
 
   // resize
-  const [maxW, setMaxW] = useState(1600);
+  const [maxW, setMaxW] = useState(2000);
 
   // cleanup preview URL (avoid memory leaks)
   useEffect(() => {
@@ -110,35 +111,6 @@ export default function CompressImage() {
     return unit === "MB" ? Math.round(v * 1024 * 1024) : Math.round(v * 1024);
   };
 
-  async function exportOnce(img, tw, th, fmt, q) {
-    const canvas = drawToCanvas(img, tw, th);
-    const blob = await canvasToBlob(canvas, fmt, q);
-    if (!blob) throw new Error("Export failed");
-    return blob;
-  }
-
-  async function exportBestFitByTargetBytes(img, tw, th, targetBytes) {
-    const target = clamp(targetBytes, 10 * 1024, 50 * 1024 * 1024);
-
-    let low = 0.35;
-    let high = 0.95;
-    let best = null;
-
-    // best-effort: binary search on quality
-    for (let i = 0; i < 7; i++) {
-      const mid = (low + high) / 2;
-      const blob = await exportOnce(img, tw, th, format, mid);
-
-      const diff = Math.abs(blob.size - target);
-      if (!best || diff < best.diff) best = { blob, q: mid, diff };
-
-      if (blob.size > target) high = mid;
-      else low = mid;
-    }
-
-    return best; // { blob, q, diff }
-  }
-
   const compress = async () => {
     if (!file) return;
     setBusy(true);
@@ -155,48 +127,27 @@ export default function CompressImage() {
       const tw = Math.max(1, Math.round(ow * down));
       const th = Math.max(1, Math.round(oh * down));
 
-      let blob = null;
-      let usedQuality = null;
-      let note = "";
-
+      let result;
       if (mode === "quality") {
         const q = clamp(Number(quality) || 0.8, 0.35, 0.95);
-        usedQuality = q;
-        blob = await exportOnce(img, tw, th, format, q);
-        note = "Quality mode";
+        result = { blob: await canvasToBlob(drawToCanvas(img, tw, th, { mime: format }), format, q), quality: q, w: tw, h: th };
+      } else {
+        const limit = mode === "size"
+          ? toBytes(targetSize, targetUnit)
+          : Math.round(file.size * (1 - clamp(Number(reduction) || 50, 1, 95) / 100));
+        if (limit < 2048) throw new Error("Choose a target of at least 2 KB.");
+        result = await fitToSize(img, tw, th, format, limit);
       }
-
-      if (mode === "size") {
-        const targetBytes = toBytes(targetSize, targetUnit);
-        const best = await exportBestFitByTargetBytes(img, tw, th, targetBytes);
-        if (!best?.blob) throw new Error("Export failed");
-        blob = best.blob;
-        usedQuality = best.q;
-        note = `Target ~${targetSize}${targetUnit}`;
-      }
-
-      if (mode === "reduction") {
-        // reduction means "try to save X%" => output ~ (1 - X%) of original
-        const r = clamp(Number(reduction) || 50, 1, 95);
-        const targetBytes = Math.round(file.size * (1 - r / 100));
-        const best = await exportBestFitByTargetBytes(img, tw, th, targetBytes);
-        if (!best?.blob) throw new Error("Export failed");
-        blob = best.blob;
-        usedQuality = best.q;
-        note = `Target save ~${r}%`;
-      }
-
-      if (!blob) throw new Error("Export failed");
 
       setInfo({
+        blob: result.blob,
+        name: outName,
         before: file.size,
-        after: blob.size,
-        dims: `${tw}×${th}`,
-        usedQuality: usedQuality == null ? null : usedQuality,
-        note,
+        after: result.blob.size,
+        dims: `${result.w}×${result.h}`,
+        usedQuality: result.quality,
+        shrunk: result.w < tw,
       });
-
-      downloadBlob(blob, outName);
     } catch (e) {
       setErr(e?.message || "Failed to compress.");
     } finally {
@@ -207,9 +158,9 @@ export default function CompressImage() {
   return (
     <ToolShell
       title={TOOL_TITLE}
-      description="Reduce image file size with premium controls. Runs 100% in your browser."
+      description="Make a photo smaller by quality, by an exact file size such as 50 KB, or by a percentage."
     >
-      <div className="ci-tool">
+      <div className="ci-tool" onChange={() => info && setInfo(null)}>
         {/* Dropzone */}
         <div
           className={`ci-drop ${dragging ? "is-drag" : ""} ${file ? "has-file" : ""}`}
@@ -309,7 +260,7 @@ export default function CompressImage() {
               <button
                 type="button"
                 className={`ci-toggle ${mode === "quality" ? "is-on" : ""}`}
-                onClick={() => setMode("quality")}
+                onClick={() => { setMode("quality"); setInfo(null); }}
               >
                 Quality
               </button>
@@ -317,7 +268,7 @@ export default function CompressImage() {
               <button
                 type="button"
                 className={`ci-toggle ${mode === "size" ? "is-on" : ""}`}
-                onClick={() => setMode("size")}
+                onClick={() => { setMode("size"); setInfo(null); }}
               >
                 Target size
               </button>
@@ -325,7 +276,7 @@ export default function CompressImage() {
               <button
                 type="button"
                 className={`ci-toggle ${mode === "reduction" ? "is-on" : ""}`}
-                onClick={() => setMode("reduction")}
+                onClick={() => { setMode("reduction"); setInfo(null); }}
               >
                 Reduce %
               </button>
@@ -360,8 +311,8 @@ export default function CompressImage() {
                   <input
                     className="ci-input"
                     type="number"
-                    min="10"
-                    step="10"
+                    min="2"
+                    step="1"
                     value={targetSize}
                     onChange={(e) => setTargetSize(e.target.value)}
                     disabled={!file || busy}
@@ -376,7 +327,20 @@ export default function CompressImage() {
                     <option value="MB">MB</option>
                   </select>
                 </div>
-                <div className="ci-help">Best-effort sizing. Output may vary slightly.</div>
+                <div className="sizeQuick" role="group" aria-label="Common file sizes">
+                  {[20, 50, 100, 200].map((kb) => (
+                    <button
+                      key={kb}
+                      type="button"
+                      className="btn btn--tiny"
+                      disabled={busy}
+                      onClick={() => { setTargetSize(kb); setTargetUnit("KB"); setInfo(null); }}
+                    >
+                      {kb} KB
+                    </button>
+                  ))}
+                </div>
+                <div className="ci-help">The result stays under this size. If lower quality is not enough, the picture is also made smaller.</div>
               </div>
             ) : null}
 
@@ -406,7 +370,7 @@ export default function CompressImage() {
 
           {/* Max width */}
           <div className="ci-card">
-            <div className="ci-cardTitle">Resize</div>
+            <div className="ci-cardTitle">Maximum width</div>
             <div className="ci-control">
               <div className="ci-numberWrap">
                 <input
@@ -420,7 +384,7 @@ export default function CompressImage() {
                 />
                 <span className="ci-suffix">px</span>
               </div>
-              <div className="ci-help">Downscales large images for extra savings.</div>
+              <div className="ci-help">Pictures wider than this are made smaller. Narrower ones keep their size.</div>
             </div>
           </div>
         </div>
@@ -432,22 +396,31 @@ export default function CompressImage() {
               <span className="ci-pill">Output: {info.dims}</span>
               <span className="ci-pill">After: {niceBytes(info.after)}</span>
               <span className="ci-pill">
-                Saved: {Math.max(0, Math.round((1 - info.after / info.before) * 100))}%
+                {info.after < info.before
+                  ? `Saved ${Math.round((1 - info.after / info.before) * 100)}%`
+                  : "Not smaller than the original"}
               </span>
-              {info.usedQuality != null ? (
-                <span className="ci-pill">Used Q: {Math.round(info.usedQuality * 100)}%</span>
-              ) : null}
-              {info.note ? <span className="ci-pill">{info.note}</span> : null}
+              <span className="ci-pill">Quality used: {Math.round(info.usedQuality * 100)}%</span>
             </div>
           </div>
         ) : null}
 
-        {err ? <div className="ci-error">{err}</div> : null}
+        {info && info.after >= info.before ? (
+          <p className="muted">Your original is already well compressed. Keep it, or choose a lower quality or smaller size.</p>
+        ) : null}
+        {info?.shrunk ? <p className="muted">The picture was made smaller to reach your target size.</p> : null}
+
+        {err ? <div className="ci-error" role="alert">{err}</div> : null}
 
         <div className="ci-actions">
           <button className="btn btn--primary" onClick={compress} disabled={!file || busy}>
-            {busy ? "Compressing…" : "Compress & Download"}
+            {busy ? "Compressing…" : "Compress"}
           </button>
+          {info ? (
+            <button className="btn btn--primary" onClick={() => downloadBlob(info.blob, info.name)}>
+              Download ({niceBytes(info.after)})
+            </button>
+          ) : null}
         </div>
       </div>
     </ToolShell>

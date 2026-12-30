@@ -4,9 +4,12 @@ import { canvasToBlob, downloadBlob, fileToImage, niceBytes, drawToCanvas } from
 
 const PRESETS = [
   { id: "ig-post", name: "Instagram Post", w: 1080, h: 1080 },
-  { id: "ig-story", name: "Instagram Story", w: 1080, h: 1920 },
+  { id: "ig-portrait", name: "Instagram Portrait Post", w: 1080, h: 1350 },
+  { id: "ig-story", name: "Instagram Story or Reel cover", w: 1080, h: 1920 },
   { id: "yt-thumb", name: "YouTube Thumbnail", w: 1280, h: 720 },
   { id: "x-header", name: "X Header", w: 1500, h: 500 },
+  { id: "fb-cover", name: "Facebook Page Cover", w: 851, h: 315 },
+  { id: "wa-dp", name: "WhatsApp Profile Photo", w: 640, h: 640 },
   { id: "li-banner", name: "LinkedIn Banner", w: 1584, h: 396 }
 ];
 
@@ -20,6 +23,7 @@ export default function SocialPresets() {
   const [fit, setFit] = useState("cover"); // cover | contain
   const [format, setFormat] = useState("image/jpeg");
   const [quality, setQuality] = useState(0.9);
+  const [bg, setBg] = useState("#ffffff");
 
   const preset = useMemo(() => PRESETS.find((p) => p.id === presetId), [presetId]);
 
@@ -77,8 +81,7 @@ export default function SocialPresets() {
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
 
-        // background subtle
-        ctx.fillStyle = "rgba(12,8,10,1)";
+        ctx.fillStyle = bg;
         ctx.fillRect(0, 0, tw, th);
 
         let dw = tw, dh = th;
@@ -101,7 +104,7 @@ export default function SocialPresets() {
         return;
       }
 
-      const canvas = drawToCanvas(img, tw, th, { sx, sy, sw, sh });
+      const canvas = drawToCanvas(img, tw, th, { sx, sy, sw, sh, mime: format });
       const blob = await canvasToBlob(canvas, format, quality);
       if (!blob) throw new Error("Export failed");
       downloadBlob(blob, outName);
@@ -113,7 +116,7 @@ export default function SocialPresets() {
   };
 
   return (
-    <ToolShell title="Social Presets" description="One-click sizes for social platforms with clean framing.">
+    <ToolShell title="Social Presets" description="Fit one picture to the sizes used for Instagram, YouTube, WhatsApp, LinkedIn and more.">
       <div className="tool">
         <div className="row">
           <label className="label">
@@ -153,6 +156,13 @@ export default function SocialPresets() {
               <option value="contain">Contain (no crop)</option>
             </select>
           </label>
+
+          {fit === "contain" ? (
+            <label className="labelSm">
+              Background
+              <input className="input" type="color" value={bg} onChange={(e) => setBg(e.target.value)} />
+            </label>
+          ) : null}
 
           <label className="labelSm">
             Output

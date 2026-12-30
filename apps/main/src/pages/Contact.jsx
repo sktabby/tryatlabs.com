@@ -1,5 +1,6 @@
 import { SeoHead } from "../seo/SeoHead.jsx";
 import { BRAND } from "../app/constants/brand.js";
+import "../styles/prose.css";
 
 export default function Contact() {
   const canonical = `${BRAND.baseUrl}/contact`;
@@ -8,7 +9,7 @@ export default function Contact() {
     <>
       <SeoHead
         title="Contact"
-        description="Contact TryAtLabs for partnerships, feedback, or collaboration."
+        description="Contact TryAtLabs to report a problem, suggest a tool, ask for a website quote or propose a partnership. See what to include for a faster answer."
         canonical={canonical}
       />
 
@@ -75,7 +76,7 @@ export default function Contact() {
           </h1>
 
           <p className="muted contactDesc">
-            For partnerships, feedback, or collaboration — just drop us an email.
+            Report a problem, suggest a tool, ask for a website or propose a partnership. Email reaches us directly.
           </p>
 
           <a
@@ -93,6 +94,41 @@ export default function Contact() {
           <div className="hint">
             We usually reply within 24–48 hours.
           </div>
+        </div>
+
+        <div className="container prose">
+          <h2>Something is not working</h2>
+          <p>
+            Tell us which tool you used, your device and browser, and what happened compared with what you
+            expected. A screenshot of any error message helps a lot. Please do not send private documents. If
+            the problem only happens with one file, describe it instead, for example “a 40-page scan, about 12 MB”.
+          </p>
+
+          <h2>Suggest a tool or lesson</h2>
+          <p>
+            Describe the task you are trying to finish rather than only the feature. “I need to put four photos
+            on one page for a form” tells us more than “add a photo tool”.
+          </p>
+
+          <h2>Ask for a website</h2>
+          <p>
+            Send your business name, what you sell, the pages you think you need, and your deadline if you have
+            one. The <a href="/studio">Studio page</a> explains how a project runs and what to prepare.
+          </p>
+
+          <h2>Partnerships</h2>
+          <p>
+            We are happy to hear from teachers, creators, communities and makers of useful products. Good fits
+            include using the Learning Universe with a class or club, translating lessons, or testing a new
+            tool with real users. Tell us who you are, what you have in mind and what each side would do. Paid
+            placements would always be labelled.
+          </p>
+
+          <h2>Privacy requests</h2>
+          <p>
+            Our PDF and text tools do not upload your files, so we have no copy to send back or delete. For
+            other questions, read the <a href="/privacy">privacy policy</a> or email us.
+          </p>
         </div>
       </section>
     </>

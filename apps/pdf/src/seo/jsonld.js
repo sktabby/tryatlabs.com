@@ -25,6 +25,25 @@ export const toolJsonLd = ({ name, description, url }) => ({
   description,
   url,
   applicationCategory: "UtilitiesApplication",
-  operatingSystem: "Web",
+  operatingSystem: "Web browser",
+  browserRequirements: "Requires JavaScript. Runs entirely in the browser.",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  aggregateRating: undefined, // intentionally omitted (no fake ratings)
 });
+
+/**
+ * FAQPage schema. Pass [{ q, a }] matching the on-page FAQ exactly.
+ */
+export const faqJsonLd = (faqs = []) => {
+  const list = faqs.filter((f) => f && f.q && f.a);
+  if (list.length === 0) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: list.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  };
+};

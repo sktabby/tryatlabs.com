@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { SeoHead } from "../seo/SeoHead.jsx";
+import { SITE } from "../app/site.config.js";
 import ToolsHub from "../components/common/ToolsHub.jsx";
 
 function ToolBlock({ title, short, full }) {
@@ -18,6 +20,7 @@ function ToolBlock({ title, short, full }) {
 export default function About() {
   return (
     <main className="aboutPage">
+      <SeoHead title="About Dev Tools" description="What TryAtLabs Dev Tools are for, which tools are included and how they handle the data you enter." canonical={`${SITE.baseUrl}/about`} />
       <section className="aboutWrap">
 
         <header className="aboutHeader">

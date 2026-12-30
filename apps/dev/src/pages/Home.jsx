@@ -193,17 +193,7 @@ function ToolIcon({ slug, className = "toolIcon" }) {
   }
 }
 
-function pickFeatured(list, count = 6) {
-  const arr = [...list];
-
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-
-  arr.sort((a, b) => (b.badge ? 1 : 0) - (a.badge ? 1 : 0));
-  return arr.slice(0, Math.min(count, arr.length));
-}
+const POPULAR = ["json-formatter", "base64-tool", "regex-tester", "jwt-decoder", "uuid-generator", "timestamp-generator"];
 
 export default function Home() {
   const [sp, setSp] = useSearchParams();
@@ -221,7 +211,7 @@ export default function Home() {
     });
   }, [q]);
 
-  const featured = useMemo(() => pickFeatured(DEV_TOOLS, 6), []);
+  const featured = POPULAR.map((slug) => DEV_TOOLS.find((t) => t.slug === slug));
 
   const onChange = (v) => {
     setQ(v);
@@ -234,8 +224,8 @@ export default function Home() {
   return (
     <>
       <SeoHead
-        title="Dev Tools"
-        description="Fast, browser-first developer utilities: Base64, Hash, JWT decode, Timestamp, URL encode/decode, UUID. Privacy-first and SEO-clean."
+        title="Free Developer Tools: JSON, Regex, Base64, JWT, UUID"
+        description="Free developer tools that run in your browser: format JSON, test regex, decode JWT and Base64, convert timestamps, and generate hashes and UUIDs."
         canonical={canonical}
         jsonLd={websiteJsonLd()}
       />

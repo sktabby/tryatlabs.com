@@ -1,9 +1,11 @@
-import { useMemo, Suspense, lazy, useState } from "react";
+import { useMemo, Suspense, lazy } from "react";
 import { useParams, Link } from "react-router-dom";
 import { PDF_TOOLS, SITE } from "../app/site.config.js";
 import { SeoHead } from "../seo/SeoHead.jsx";
-import { websiteJsonLd, breadcrumbJsonLd, toolJsonLd } from "../seo/jsonld.js";
-import BusyOverlay from "../components/BusyOverlay.jsx";
+import { websiteJsonLd, breadcrumbJsonLd, toolJsonLd, faqJsonLd } from "../seo/jsonld.js";
+import { getToolContent } from "../seo/toolContent.js";
+import { guidesForTool } from "../app/guides.js";
+import ToolSeoContent from "../components/ToolSeoContent.jsx";
 
 // ✅ Lazy-load tools (code-splitting)
 const MAP = {
@@ -33,22 +35,12 @@ export default function ToolPage() {
   const meta = useMemo(() => PDF_TOOLS.find((x) => x.slug === toolSlug), [toolSlug]);
   const Tool = MAP[toolSlug];
 
-  const [busy, setBusy] = useState(false);
-
-
   // ✅ Not found page
   if (!meta) {
     const canonical = `${SITE.url}/${toolSlug || ""}`;
 
     return (
       <div className="toolPage">
-
-         <BusyOverlay
-    open={busy}
-    title={`${meta.title} in progress`}
-    subtitle="We’re processing your file locally in your browser."
-    stepLabel="Please wait"
-  />
         <SeoHead
           title="Tool not found"
           description="That PDF tool doesn’t exist or was moved."
@@ -77,6 +69,9 @@ export default function ToolPage() {
   // ✅ Canonical for tool pages
   const canonical = `${SITE.url}/${meta.slug}`;
 
+  // ✅ Indexable on-page content (intro / how-to / FAQ)
+  const content = getToolContent(meta.slug);
+
   // ✅ If route exists in config but component missing
   const comingSoon = !Tool;
 
@@ -93,8 +88,8 @@ export default function ToolPage() {
     
     <div className="toolPage">
       <SeoHead
-        title={meta.seoTitle || meta.title}
-        description={meta.seoDesc || meta.desc || SITE.description}
+        title={content?.seoTitle || meta.seoTitle || meta.title}
+        description={content?.seoDescription || meta.seoDesc || meta.desc || SITE.description}
         canonical={canonical}
         keywords={meta.keywords}
         jsonLd={{
@@ -105,9 +100,10 @@ export default function ToolPage() {
           ]),
           tool: toolJsonLd({
             name: meta.title,
-            description: meta.desc || SITE.description,
+            description: content?.seoDescription || meta.desc || SITE.description,
             url: canonical,
           }),
+          faq: faqJsonLd(content?.faq),
         }}
       />
 
@@ -154,6 +150,24 @@ export default function ToolPage() {
         >
           <Tool />
         </Suspense>
+      )}
+
+      {/* ✅ Indexable content: intro + how-to + FAQ (privacy-first) */}
+      <ToolSeoContent title={meta.title} content={content} />
+
+      {guidesForTool(meta.slug).length > 0 && (
+        <div className="card" style={{ marginTop: 14 }}>
+          <h2 style={{ margin: 0, fontSize: 18 }}>Helpful guides</h2>
+          <ul>
+            {guidesForTool(meta.slug).map((g) => (
+              <li key={g.slug} style={{ margin: "6px 0" }}>
+                <Link to={`/${g.slug}`} style={{ textDecoration: "underline" }}>
+                  {g.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {/* ✅ Random 4 tools (exclude current) */}

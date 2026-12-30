@@ -1,8 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { SITE, DEV_TOOLS } from "../../app/site.config.js";
-import { SeoHead } from "../../seo/SeoHead.jsx";
-import { toolJsonLd } from "../../seo/jsonld.js";
+import { DEV_TOOLS } from "../../app/site.config.js";
 import { nanoid } from "nanoid";
 import { Card, CopyButton, FieldLabel, Row, TextArea, Button } from "../shared/ui.jsx";
 import "./NanoidGenerator.css";
@@ -41,7 +39,17 @@ function FAQItem({ q, a }) {
 export default function NanoidGenerator() {
   const tool = DEV_TOOLS.find((t) => t.slug === "nanoid-generator");
 
+  const [length, setLength] = useState("21");
+  const [count, setCount] = useState("1");
   const [value, setValue] = useState(() => nanoid());
+
+  const generate = () => {
+    const len = Math.max(4, Math.min(64, Math.floor(Number(length)) || 21));
+    const n = Math.max(1, Math.min(100, Math.floor(Number(count)) || 1));
+    setLength(String(len));
+    setCount(String(n));
+    setValue(Array.from({ length: n }, () => nanoid(len)).join("\n"));
+  };
 
   const output = useMemo(() => value, [value]);
   const canClear = useMemo(() => !!value.trim(), [value]);
@@ -52,7 +60,7 @@ export default function NanoidGenerator() {
     { q: "Does it include special characters?", a: "The default NanoID alphabet is URL-safe, so it avoids problematic characters." },
     { q: "Is this the same as UUID?", a: "Not exactly. UUID has a fixed format. NanoID is shorter, flexible, and still collision-resistant." },
     { q: "Does this tool send anything to a server?", a: "No. Generation happens locally in your browser bundle." },
-    { q: "Can I generate multiple IDs?", a: "This version generates one at a time. We can add multi-generate like UUID tool if you want." },
+    { q: "Can I generate multiple IDs?", a: "Yes, up to 100 at a time. Each one appears on its own line." },
     { q: "Will it work offline?", a: "Yes, after the page loads once, it continues working offline." },
     { q: "Does Clear remove history?", a: "There’s no stored history. Clear just empties the visible output." },
   ];
@@ -69,17 +77,6 @@ export default function NanoidGenerator() {
 
   return (
     <>
-      <SeoHead
-        title={tool.title}
-        description={tool.description}
-        canonical={`${SITE.baseUrl}/tools/${tool.slug}`}
-        jsonLd={toolJsonLd({
-          title: tool.title,
-          description: tool.description,
-          url: `${SITE.baseUrl}/tools/${tool.slug}`,
-        })}
-      />
-
       <script type="application/ld+json">{JSON.stringify(faqJsonLd)}</script>
 
       <Card
@@ -93,7 +90,16 @@ export default function NanoidGenerator() {
       >
         {/* TOP BAR */}
         <Row className="nidTabs">
-          <Button onClick={() => setValue(nanoid())}>Generate</Button>
+          <Button onClick={generate}>Generate</Button>
+
+          <label className="toolOpt">
+            Length
+            <input className="toolNum" type="number" min="4" max="64" value={length} onChange={(e) => setLength(e.target.value)} />
+          </label>
+          <label className="toolOpt">
+            How many
+            <input className="toolNum" type="number" min="1" max="100" value={count} onChange={(e) => setCount(e.target.value)} />
+          </label>
 
           <div className="nidTabsSpacer" />
 
@@ -127,7 +133,8 @@ export default function NanoidGenerator() {
         {/* HOW TO USE */}
         <InfoSection title="How to use">
           <ol className="nidSteps">
-            <li>Click <b>Generate</b> to create a new NanoID.</li>
+            <li>Set the length and how many IDs you need.</li>
+            <li>Click <b>Generate</b> to create them.</li>
             <li>Use <b>Copy</b> to copy it instantly.</li>
             <li>Use <b>Clear</b> to reset the output.</li>
           </ol>

@@ -10,10 +10,7 @@ export default function Home() {
   const initialQ = params.get("q") || "";
   const [q, setQ] = useState(initialQ);
 
-  const featured = useMemo(() => {
-    const list = IMAGE_TOOLS;
-    return list[Math.floor(Math.random() * list.length)];
-  }, []);
+  const featured = IMAGE_TOOLS.find((t) => t.key === "compress-image");
 
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -29,8 +26,8 @@ export default function Home() {
   return (
     <>
       <SeoHead
-        title="Image Tools"
-        description="Premium, privacy-first image tools: resize, crop, compress, convert, and batch process—directly in your browser."
+        title="Free Image Tools — Compress, Resize, Crop, Convert | TryAtLabs"
+        description="Compress a photo to 20 KB or 50 KB, resize it in pixels, crop to passport shape or convert WebP to JPG. Free, and your photos are not uploaded."
         path="/"
         jsonLd={websiteJsonLd()}
       />
@@ -44,11 +41,11 @@ export default function Home() {
             </div>
 
             <h1 className="hero__title">
-              Premium <span className="grad">Image Tools</span> that run locally.
+              Free <span className="grad">Image Tools</span> that keep your photos on your device.
             </h1>
 
             <p className="hero__text">
-              Resize, crop, compress, convert, and batch process with clean outputs—without uploading your files.
+              Get a photo under 50 KB for a form, crop it to passport shape, change WebP to JPG, or prepare a whole folder at once.
             </p>
 
             <div className="hero__actions">
@@ -62,12 +59,12 @@ export default function Home() {
                 <div className="stat__v">No uploads</div>
               </div>
               <div className="stat">
-                <div className="stat__k">Clean outputs</div>
-                <div className="stat__v">High quality</div>
+                <div className="stat__k">No watermark</div>
+                <div className="stat__v">No sign-up</div>
               </div>
               <div className="stat">
-                <div className="stat__k">Made for speed</div>
-                <div className="stat__v">Instant</div>
+                <div className="stat__k">Many photos</div>
+                <div className="stat__v">One ZIP</div>
               </div>
             </div>
           </div>
@@ -77,7 +74,7 @@ export default function Home() {
               <div className="heroCard__top">
                 <div className="heroCard__icon">{featured.icon}</div>
                 <div className="heroCard__txt">
-                  <div className="heroCard__tag">Featured (random)</div>
+                  <div className="heroCard__tag">Most needed</div>
                   <div className="heroCard__name">{featured.name}</div>
                 </div>
               </div>
@@ -129,6 +126,28 @@ export default function Home() {
             </Link>
           ))}
         </div>
+      </section>
+
+      <section className="card card--glass guide">
+        <h2>Which tool do I need?</h2>
+        <ul>
+          <li><b>The form says the photo is too large:</b> use <Link to="/compress-image">Compress Image</Link> and choose the KB limit.</li>
+          <li><b>The form asks for pixels, such as 300 × 80:</b> use <Link to="/resize-image">Resize Image</Link>.</li>
+          <li><b>You need a passport-style or square photo:</b> start with <Link to="/crop-image">Crop Image</Link>.</li>
+          <li><b>An app will not open the file:</b> change it to JPG with <Link to="/convert-image">Convert Image</Link>.</li>
+        </ul>
+        <h2>Preparing a photo for an online form</h2>
+        <p>
+          Do the steps in this order: crop, then resize, then compress. Cropping first removes background you do not
+          need, so more of the allowed file size goes to the face or signature. Always start from the original photo
+          and keep a copy of it.
+        </p>
+        <h2>Are my photos uploaded?</h2>
+        <p>
+          No. Your browser opens and changes the picture on your own device, and the finished file goes straight to
+          your downloads. Camera details and GPS location are not copied into the new file. The website itself uses
+          Google Analytics and Google ads, as explained in our <a href="https://tryatlabs.com/privacy">privacy policy</a>.
+        </p>
       </section>
     </>
   );

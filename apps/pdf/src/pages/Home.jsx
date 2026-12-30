@@ -3,8 +3,27 @@ import { PDF_CATEGORIES, PDF_TOOLS, SITE } from "../app/site.config.js";
 import { ArrowRight } from "lucide-react";
 import { useMemo, useState } from "react";
 import { SeoHead } from "../seo/SeoHead.jsx";
-import { websiteJsonLd } from "../seo/jsonld.js";
+import { websiteJsonLd, faqJsonLd } from "../seo/jsonld.js";
 import "../styles/home.css";
+
+const HOME_FAQ = [
+  {
+    q: "Are these PDF tools really free?",
+    a: "Yes. Every tool is free to use with no sign-up, no watermarks and no daily limits.",
+  },
+  {
+    q: "Do my files get uploaded to a server?",
+    a: "No. All tools run entirely in your browser, so your files are processed locally and never leave your device.",
+  },
+  {
+    q: "Do I need to install anything?",
+    a: "No installs and no extensions. Everything works directly in your web browser on desktop and mobile.",
+  },
+  {
+    q: "Which PDF tools are available?",
+    a: "You can merge, split, compress, rotate, reorder, extract, crop, watermark, add page numbers and convert Word to PDF.",
+  },
+];
 
 const SECTION_META = {
   all: {
@@ -95,14 +114,15 @@ export default function Home() {
   return (
     <>
       <SeoHead
-        title="Free PDF Tools"
-        description={SITE.description}
+        title="Free PDF Tools — Merge, Split, Compress & Convert in Your Browser"
+        description="Free, privacy-first PDF tools that run 100% in your browser — merge, split, compress, convert and more. Your files never leave your device. No sign-up."
         canonical={canonical}
         keywords={homeKeywords}
         jsonLd={{
           website: websiteJsonLd(),
           collection: collectionJsonLd,
-          list: itemListJsonLd
+          list: itemListJsonLd,
+          faq: faqJsonLd(HOME_FAQ)
         }}
       />
 
@@ -324,6 +344,28 @@ export default function Home() {
               </div>
             ))
           )}
+        </div>
+      </section>
+
+      {/* SEO: indexable intro + FAQ (privacy-first) */}
+      <section className="section homeSeo">
+        <div className="card">
+          <h2 style={{ marginTop: 0 }}>Free, private PDF tools — right in your browser</h2>
+          <p style={{ lineHeight: 1.7 }}>
+            TryAtLabs PDF is a free collection of fast, privacy-first PDF tools. Merge,
+            split, compress, rotate, reorder, extract, crop and watermark PDFs, add page
+            numbers, or convert Word to PDF. Every tool runs <b>100% in your browser</b> —
+            your files are processed on your device and are <b>never uploaded</b> to a server.
+            No accounts, no watermarks and no limits.
+          </p>
+
+          <h2>Frequently asked questions</h2>
+          {HOME_FAQ.map((f, i) => (
+            <div key={i} style={{ padding: "12px 0", borderTop: "1px solid var(--border)" }}>
+              <h3 style={{ margin: "0 0 6px", fontSize: 15 }}>{f.q}</h3>
+              <p className="muted" style={{ margin: 0, lineHeight: 1.65 }}>{f.a}</p>
+            </div>
+          ))}
         </div>
       </section>
     </>

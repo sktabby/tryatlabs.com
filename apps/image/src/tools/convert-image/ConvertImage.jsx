@@ -52,7 +52,8 @@ export default function ConvertImage() {
       const canvas = drawToCanvas(
         img,
         img.naturalWidth,
-        img.naturalHeight
+        img.naturalHeight,
+        { mime: format }
       );
 
       const blob = await canvasToBlob(canvas, format, quality);
@@ -69,7 +70,7 @@ export default function ConvertImage() {
   return (
     <ToolShell
       title="Convert Image"
-      description="Convert image formats instantly in your browser with clean, high-quality output."
+      description="Turn a PNG, JPG, WebP or other picture your browser can open into WebP, JPG or PNG."
     >
       <div className="tool">
         <div className="row">

@@ -11,8 +11,8 @@ export default function FindReplace() {
     let t = text;
 
     if (find) {
-      const regex = new RegExp(find, "g");
-      t = t.replace(regex, replace);
+      // Plain-text match: symbols such as "(" or "." mean themselves.
+      t = t.split(find).join(replace);
     }
 
     if (removeDuplicates) {

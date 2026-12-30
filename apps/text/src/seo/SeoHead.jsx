@@ -2,7 +2,7 @@ import React from "react";
 import { Helmet } from "react-helmet-async";
 import { SITE } from "../app/site.config.js";
 
-export function SeoHead({ title, description, canonical, jsonLd }) {
+export function SeoHead({ title, description, canonical, jsonLd, noindex = false }) {
   const finalTitle = title || SITE.name;
   const finalDesc = description || SITE.description;
   const finalCanonical = canonical || SITE.url;
@@ -12,7 +12,11 @@ export function SeoHead({ title, description, canonical, jsonLd }) {
       <html lang="en" />
       <title>{finalTitle}</title>
       <meta name="description" content={finalDesc} />
-      <link rel="canonical" href={finalCanonical} />
+      {noindex ? (
+        <meta name="robots" content="noindex,follow" />
+      ) : (
+        <link rel="canonical" href={finalCanonical} />
+      )}
       <meta name="theme-color" content={SITE.themeColor} />
 
       {/* OpenGraph */}
@@ -28,9 +32,9 @@ export function SeoHead({ title, description, canonical, jsonLd }) {
       <meta name="twitter:description" content={finalDesc} />
       <meta name="twitter:image" content={`${SITE.url}${SITE.ogImage}`} />
 
-      {jsonLd ? (
-        <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
-      ) : null}
+      {[jsonLd].flat().filter(Boolean).map((node, i) => (
+        <script key={i} type="application/ld+json">{JSON.stringify(node)}</script>
+      ))}
     </Helmet>
   );
 }

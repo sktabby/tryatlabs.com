@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Header from "./Header.jsx";
 import "../../styles/footer.css"
 
@@ -43,7 +43,7 @@ export default function ToolLayout({ children }) {
 
       <p className="footerTagline">
         Fast, privacy-focused developer utilities built for speed and simplicity.
-        No tracking. No clutter. Just tools that work.
+        What you type into a tool stays in your browser.
       </p>
 
       
@@ -54,8 +54,11 @@ export default function ToolLayout({ children }) {
         <a href="https://tryatlabs.com" target="_blank" rel="noreferrer">
           tryatlabs.com
         </a>
-        <a href="/About">About</a>
-        <a href="/Contact">Contact</a>
+        <Link to="/about">About</Link>
+        <Link to="/faqs">FAQs</Link>
+        <Link to="/contact">Contact</Link>
+        <a href="https://tryatlabs.com/privacy">Privacy</a>
+        <a href="https://tryatlabs.com/terms">Terms</a>
       </div>
 
       <button

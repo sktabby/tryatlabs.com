@@ -368,7 +368,7 @@ export default function ReorderPages() {
                       <div className="blankThumb__txt">Blank</div>
                     </div>
                   ) : (
-                    <img src={p.thumb} alt={p.label} />
+                    <img src={p.thumb} alt={p.label} loading="lazy" decoding="async" />
                   )}
                 </div>
 

@@ -167,7 +167,7 @@ export const TEXT_TOOLS = [
   },
   {
     slug: "diff-checker",
-    name: "Compare texts",
+    name: "Compare Texts",
     description: "Compare two texts and see what changed.",
     keywords: "diff checker, compare text, text difference",
     component: DiffChecker,
@@ -183,7 +183,7 @@ export const TEXT_TOOLS = [
   },
   {
     slug: "find-replace-remove-duplicates",
-    name: "Find in Text",
+    name: "Find, Replace & Remove Duplicates",
     description: "Find and replace text or remove duplicate lines online.",
     keywords: "find and replace text, remove duplicate lines, text cleanup",
     component: FindReplace,

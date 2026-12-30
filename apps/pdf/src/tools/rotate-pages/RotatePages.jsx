@@ -313,6 +313,8 @@ export default function RotatePages() {
                     className="previewImg previewImg--rot"
                     src={thumb}
                     alt="PDF preview"
+                    loading="lazy"
+                    decoding="async"
                     style={{ transform: `rotate(${angle}deg)` }}
                   />
                   {thumbBusy && <div className="previewOverlay">Rendering…</div>}

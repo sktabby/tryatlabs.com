@@ -1,28 +1,5 @@
-import { useEffect } from "react";
+import { Helmet } from "react-helmet-async";
 import { SITE } from "../app/site.config.js";
-
-function setOrUpdateMeta(attr, key, value) {
-  if (value === undefined || value === null || value === "") return;
-  const selector = attr === "name" ? `meta[name="${key}"]` : `meta[property="${key}"]`;
-  let el = document.head.querySelector(selector);
-  if (!el) {
-    el = document.createElement("meta");
-    el.setAttribute(attr, key);
-    document.head.appendChild(el);
-  }
-  el.setAttribute("content", String(value));
-}
-
-function setCanonical(href) {
-  if (!href) return;
-  let el = document.head.querySelector('link[rel="canonical"]');
-  if (!el) {
-    el = document.createElement("link");
-    el.setAttribute("rel", "canonical");
-    document.head.appendChild(el);
-  }
-  el.setAttribute("href", href);
-}
 
 function absoluteUrl(maybePathOrUrl) {
   if (!maybePathOrUrl) return "";
@@ -31,25 +8,11 @@ function absoluteUrl(maybePathOrUrl) {
   return `${SITE.url}${path}`;
 }
 
-function setJsonLd(id, obj) {
-  if (!obj) return;
-  let el = document.head.querySelector(`script[data-jsonld="${id}"]`);
-  if (!el) {
-    el = document.createElement("script");
-    el.type = "application/ld+json";
-    el.setAttribute("data-jsonld", id);
-    document.head.appendChild(el);
-  }
-  el.textContent = JSON.stringify(obj);
-}
-
-function removeJsonLd(ids = []) {
-  ids.forEach((id) => {
-    const el = document.head.querySelector(`script[data-jsonld="${id}"]`);
-    if (el) el.remove();
-  });
-}
-
+/**
+ * Declarative <head> via react-helmet-async.
+ * Works with build-time pre-rendering (the rendered <head> is snapshotted)
+ * and at runtime in the SPA. Single source of truth for title/desc/canonical/OG/JSON-LD.
+ */
 export function SeoHead({
   title,
   description,
@@ -59,40 +22,41 @@ export function SeoHead({
   keywords,
   jsonLd = {},
 }) {
-  useEffect(() => {
-    const pageTitle = title ? `${title} | ${SITE.brandName}` : SITE.brandName;
-    const desc = description || SITE.description;
-    const url = canonical || SITE.url;
-    const og = absoluteUrl(ogImage || SITE.defaultOgImage);
+  const pageTitle = title ? `${title} | ${SITE.brandName}` : `${SITE.name} — Free Browser PDF Tools`;
+  const desc = description || SITE.description;
+  const url = canonical || SITE.url;
+  const og = absoluteUrl(ogImage || SITE.defaultOgImage);
 
-    document.title = pageTitle;
-    setCanonical(url);
+  const ldEntries = Object.entries(jsonLd || {}).filter(([, v]) => Boolean(v));
 
-    // Basic SEO
-    setOrUpdateMeta("name", "description", desc);
-    setOrUpdateMeta("name", "robots", robots);
-    setOrUpdateMeta("name", "keywords", keywords); // ✅ added
+  return (
+    <Helmet prioritizeSeoTags>
+      <title>{pageTitle}</title>
+      <meta name="description" content={desc} />
+      <meta name="robots" content={robots} />
+      {keywords ? <meta name="keywords" content={keywords} /> : null}
+      <link rel="canonical" href={url} />
 
-    // Open Graph
-    setOrUpdateMeta("property", "og:title", pageTitle);
-    setOrUpdateMeta("property", "og:description", desc);
-    setOrUpdateMeta("property", "og:url", url);
-    setOrUpdateMeta("property", "og:type", "website");
-    setOrUpdateMeta("property", "og:site_name", SITE.name);
-    setOrUpdateMeta("property", "og:image", og);
+      {/* Open Graph */}
+      <meta property="og:title" content={pageTitle} />
+      <meta property="og:description" content={desc} />
+      <meta property="og:url" content={url} />
+      <meta property="og:type" content="website" />
+      <meta property="og:site_name" content={SITE.name} />
+      <meta property="og:image" content={og} />
 
-    // Twitter
-    setOrUpdateMeta("name", "twitter:card", "summary_large_image");
-    setOrUpdateMeta("name", "twitter:title", pageTitle);
-    setOrUpdateMeta("name", "twitter:description", desc);
-    setOrUpdateMeta("name", "twitter:image", og);
+      {/* Twitter */}
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={pageTitle} />
+      <meta name="twitter:description" content={desc} />
+      <meta name="twitter:image" content={og} />
 
-    // JSON-LD
-    const ids = Object.keys(jsonLd || {});
-    ids.forEach((id) => setJsonLd(id, jsonLd[id]));
-
-    return () => removeJsonLd(ids);
-  }, [title, description, canonical, ogImage, robots, keywords, jsonLd]);
-
-  return null;
+      {/* JSON-LD structured data */}
+      {ldEntries.map(([id, obj]) => (
+        <script key={id} type="application/ld+json">
+          {JSON.stringify(obj)}
+        </script>
+      ))}
+    </Helmet>
+  );
 }

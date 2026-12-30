@@ -11,6 +11,8 @@ function loadScript(src) {
 
 export function AnalyticsProvider({ children }) {
   useEffect(() => {
+    // The build-time prerender must not record visits or bake ad/analytics tags into the HTML.
+    if (window.__PRERENDER__) return;
     if (!ENV.IS_PROD) return;
     if (!ENV.GA_MEASUREMENT_ID) return;
 

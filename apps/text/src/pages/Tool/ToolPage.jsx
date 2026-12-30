@@ -4,7 +4,8 @@ import { SITE } from "../../app/site.config.js";
 import { SeoHead } from "../../seo/SeoHead.jsx";
 import { breadcrumbJsonLd } from "../../seo/jsonld.js";
 import { getToolBySlug, TEXT_TOOLS } from "../../tools/index.jsx";
-import AdSlot from "../../components/ads/AdSlot.jsx";
+import { getToolContent } from "../../tools/toolContent.js";
+import ToolGuide from "../../components/ToolGuide.jsx";
 
 export default function ToolPage() {
   const { slug } = useParams();
@@ -13,6 +14,7 @@ export default function ToolPage() {
   if (!tool) {
     return (
       <div className="container pagePad">
+        <SeoHead title="Tool not found • TryAtLabs Text Tools" noindex />
         <div className="contentCard">
           <h1 className="sectionTitle">Tool not found</h1>
           <p className="sectionSub">The tool URL might be wrong or moved.</p>
@@ -23,19 +25,19 @@ export default function ToolPage() {
   }
 
   const ToolComponent = tool.component;
-  const canonical = `${SITE.url}/tools/${tool.slug}`;
+  const content = getToolContent(tool.slug);
+  const canonical = `${SITE.url}/tools/${tool.slug}/`;
 
   const jsonLd = breadcrumbJsonLd([
-    { name: "Home", item: SITE.url },
-    { name: "Tools", item: SITE.url },
+    { name: "Home", item: `${SITE.url}/` },
     { name: tool.name, item: canonical }
   ]);
 
   return (
     <>
       <SeoHead
-        title={`${tool.name} • TryAtLabs Text Tools`}
-        description={tool.description}
+        title={content?.seoTitle ? `${content.seoTitle} | TryAtLabs` : `${tool.name} • TryAtLabs Text Tools`}
+        description={content?.seoDescription || tool.description}
         canonical={canonical}
         jsonLd={jsonLd}
       />
@@ -56,6 +58,8 @@ export default function ToolPage() {
           <div className="toolPanel">
             <ToolComponent />
           </div>
+
+          <ToolGuide name={tool.name} content={content} />
         </div>
 
         {/* Sticky rail */}
@@ -64,9 +68,8 @@ export default function ToolPage() {
             <h2 className="contentTitle">More tools</h2>
             <div className="miniGrid">
               {TEXT_TOOLS.filter((t) => t.slug !== tool.slug)
-                .slice(0, 4)
                 .map((t) => (
-                  <Link key={t.slug} className="miniTool" to={`/tools/${t.slug}`}>
+                  <Link key={t.slug} className="miniTool" to={`/tools/${t.slug}/`}>
                     <div className="miniName">{t.name}</div>
                   </Link>
                 ))}

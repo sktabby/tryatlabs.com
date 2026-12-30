@@ -19,6 +19,8 @@ export function toolJsonLd({ name, description, path }) {
     applicationCategory: "MultimediaApplication",
     operatingSystem: "Any",
     description,
+    isAccessibleForFree: true,
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     url: `${SITE.origin}${path}`,
     publisher: { "@type": "Organization", name: SITE.productName }
   };

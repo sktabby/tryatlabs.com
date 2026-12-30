@@ -57,6 +57,7 @@
 }
 
 .glassTitle{
+  margin: 0;
   font-weight: 980;
   letter-spacing: -0.5px;
   line-height: 1.1;

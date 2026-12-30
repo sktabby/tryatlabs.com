@@ -3,24 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-
-    <!-- Default SEO (overridden per route by Helmet) -->
-    <title>tryATlabs</title>
-    <meta
-      name="description"
-      content="TryAtLabs is a fast, privacy-first toolkit platform offering browser-based utilities like PDF tools, image tools, and text tools."
-    />
-
-    <!-- PWA-ish -->
-   <link rel="icon" type="image/png" href="/assets/logo.png" />
-    <link rel="apple-touch-icon" href="/assets/logo.png" />
-
-    <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
     <meta name="theme-color" content="#0b1220" />
 
-    <!-- Social preview fallback -->
-    <meta property="og:image" content="/assets/og-default.png" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Icons (public/ is served at site root) -->
+    <link rel="icon" type="image/png" href="/assets/logo.png" />
+    <link rel="apple-touch-icon" href="/assets/logo.png" />
+
+    <!--
+      Per-page title, description, canonical, robots, Open Graph, Twitter Card
+      and JSON-LD tags are injected by react-helmet-async (see src/seo/SeoHead.jsx)
+      and captured into each page's static HTML at build time. Keeping them out of
+      this template avoids duplicate tags in the pre-rendered output.
+    -->
+    <title>TryAtLabs — Fast, Free, Privacy-First Online Tools</title>
+
+    <!-- AdSense site ownership -->
+    <meta name="google-adsense-account" content="ca-pub-1292393428202090" />
 
     <!-- Performance -->
     <link rel="preconnect" href="https://www.google-analytics.com" />

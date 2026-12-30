@@ -1,8 +1,6 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { SITE, DEV_TOOLS } from "../../app/site.config.js";
-import { SeoHead } from "../../seo/SeoHead.jsx";
-import { toolJsonLd } from "../../seo/jsonld.js";
+import { DEV_TOOLS } from "../../app/site.config.js";
 import { Card, CopyButton, FieldLabel, Row, TextArea, Button } from "../shared/ui.jsx";
 import "./RegexTester.css";
 
@@ -45,15 +43,25 @@ export default function RegexTester() {
   const [result, setResult] = useState("");
   const [err, setErr] = useState("");
 
-  const canRun = useMemo(() => !!pattern.trim() && !!text.trim(), [pattern, text]);
+  const [flags, setFlags] = useState({ i: false, m: false, s: false });
+
+  const canRun = !!pattern && !!text;
   const canClear = useMemo(() => !!pattern.trim() || !!text.trim() || !!result.trim() || !!err, [pattern, text, result, err]);
 
   const test = () => {
     setErr("");
     try {
-      const re = new RegExp(pattern, "g");
-      const matches = text.match(re);
-      setResult(matches ? matches.join(", ") : "No matches");
+      const extra = Object.keys(flags).filter((f) => flags[f]).join("");
+      const matches = [...text.matchAll(new RegExp(pattern, `g${extra}`))];
+      if (!matches.length) {
+        setResult("No matches");
+        return;
+      }
+      const lines = matches.map((m, n) => {
+        const groups = m.slice(1).map((g, k) => `   group ${k + 1}: ${g === undefined ? "(not matched)" : g}`);
+        return [`${n + 1}. ${m[0] || "(empty match)"}   [position ${m.index}]`, ...groups].join("\n");
+      });
+      setResult([`${matches.length} ${matches.length === 1 ? "match" : "matches"}`, ...lines].join("\n"));
     } catch (e) {
       setErr(e.message);
       setResult("");
@@ -61,11 +69,11 @@ export default function RegexTester() {
   };
 
   const faq = [
-    { q: "Does this support flags like i, m, s?", a: "This version uses the global flag (g) by default. If you need extra flags, you can include them inside the pattern using inline constructs or we can add a flags input later." },
+    { q: "Does this support flags like i, m, s?", a: "Yes. Tick i to ignore upper and lower case, m to make ^ and $ work on every line, and s to let a dot match line breaks. The g flag is always on, so every match is listed." },
     { q: "Why am I getting an invalid regex error?", a: "Usually it’s an unescaped character, an unfinished group, or a broken character class. Fix the pattern and try again." },
     { q: "What does “No matches” mean?", a: "It means your regex ran correctly, but nothing in the test text matched it." },
     { q: "Is my text uploaded anywhere?", a: "No. Everything runs locally in your browser. Nothing is sent to a server." },
-    { q: "Can this show match groups?", a: "Right now it lists the matched strings. If you want groups and indices, we can extend it — but this tool stays simple." },
+    { q: "Can this show match groups?", a: "Yes. Each match is listed with its position, and any capture groups appear under it." },
     { q: "Why do I see repeated matches?", a: "That’s normal when your regex matches multiple parts of the text. The output lists them in order." },
     { q: "Does it support multiline text?", a: "Yes. You can paste multiline text in the box and regex will run on the full content." },
     { q: "Is this tool safe for sensitive data?", a: "It runs in your browser, so it’s safer than server tools — but still avoid pasting secrets into any browser tool if you don’t trust the environment." },
@@ -83,17 +91,6 @@ export default function RegexTester() {
 
   return (
     <>
-      <SeoHead
-        title={tool.title}
-        description={tool.description}
-        canonical={`${SITE.baseUrl}/tools/${tool.slug}`}
-        jsonLd={toolJsonLd({
-          title: tool.title,
-          description: tool.description,
-          url: `${SITE.baseUrl}/tools/${tool.slug}`,
-        })}
-      />
-
       <script type="application/ld+json">{JSON.stringify(faqJsonLd)}</script>
 
       <Card
@@ -110,6 +107,17 @@ export default function RegexTester() {
           <Button onClick={test} disabled={!canRun}>
             Test Regex
           </Button>
+
+          {[["i", "ignore case"], ["m", "multiline"], ["s", "dot matches newline"]].map(([f, label]) => (
+            <label key={f} className="toolOpt">
+              <input
+                type="checkbox"
+                checked={flags[f]}
+                onChange={(e) => setFlags((v) => ({ ...v, [f]: e.target.checked }))}
+              />
+              {f} <span>({label})</span>
+            </label>
+          ))}
 
           <div className="rxTabsSpacer" />
 
@@ -138,7 +146,7 @@ export default function RegexTester() {
               <TextArea
                 value={pattern}
                 onChange={setPattern}
-                placeholder="e.g. \\b\\w+@\\w+\\.\\w+\\b"
+                placeholder={"e.g. (\\w+)@(\\w+)\\.com"}
                 rows={3}
               />
             </div>
@@ -155,7 +163,7 @@ export default function RegexTester() {
           </div>
 
           <div className="rxCol">
-            <FieldLabel hint="Matches (comma-separated)">Result</FieldLabel>
+            <FieldLabel hint="Matches, positions and groups">Result</FieldLabel>
 
             <div className="rxBox rxBoxFill">
               <TextArea value={result} onChange={() => {}} placeholder="Matches…" rows={12} />
@@ -167,6 +175,7 @@ export default function RegexTester() {
         <InfoSection title="How to use">
           <ol className="rxSteps">
             <li>Type your <b>Regex Pattern</b>.</li>
+            <li>Tick any flags you need, such as <b>i</b> to ignore case.</li>
             <li>Paste your <b>Test Text</b>.</li>
             <li>Click <b>Test Regex</b> to see matches.</li>
             <li>Use <b>Copy</b> to copy the result, or <b>Clear</b> to reset.</li>
@@ -193,7 +202,7 @@ export default function RegexTester() {
             <ul className="rxList">
               <li><b>Fast testing:</b> adjust a pattern and re-check instantly.</li>
               <li><b>Private:</b> runs locally in the browser (no server calls).</li>
-              <li><b>Simple output:</b> shows the raw matches clearly.</li>
+              <li><b>Clear output:</b> shows each match, its position and its groups.</li>
               <li><b>Clean UX:</b> copy stays where you expect.</li>
             </ul>
           </InfoSection>
@@ -204,7 +213,8 @@ export default function RegexTester() {
           </InfoSection>
 
           <InfoSection title="Limitations">
-            This is a simple matcher output. It doesn’t display capture groups, match indices, or custom flags input.
+            It uses JavaScript rules, so a pattern written for PHP, Python or Java may need small changes. A badly nested
+            pattern such as (a+)+$ can freeze the page on long text.
             If your pattern is invalid, you’ll see the browser’s regex error message.
           </InfoSection>
 
@@ -214,9 +224,9 @@ export default function RegexTester() {
 
           <InfoSection title="Practical implementation notes">
             <ul className="rxList">
-              <li>If your pattern includes backslashes, escape them like <b>\\d</b>, <b>\\b</b>, <b>\\w</b>.</li>
-              <li>Use <b>^</b> and <b>$</b> to match start/end of text lines.</li>
-              <li>If you need case-insensitive matching, we can add a flag input later.</li>
+              <li>Type a single backslash here, as in <b>\d</b>. Double it only inside a string in code.</li>
+              <li>Use <b>^</b> and <b>$</b> for the start and end of the text, or of each line with the <b>m</b> flag.</li>
+              <li>Leave out the slashes around the pattern: type <b>abc</b>, not <b>/abc/</b>.</li>
             </ul>
           </InfoSection>
 

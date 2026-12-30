@@ -152,7 +152,7 @@ export const DEV_TOOLS = [
     keywords: ["regex tester", "regular expression tester", "regex online", "regex match"],
    
     faqs: [
-      { q: "Does it support flags like i/g/m?", a: "Yes. You can toggle common flags (i, g, m) easily." },
+      { q: "Does it support flags like i/g/m?", a: "Yes. Tick i, m or s. The g flag is always on." },
       { q: "Is it safe to paste sensitive text?", a: "Yes. Everything runs locally with no server requests." },
       { q: "Why is my regex slow?", a: "Some patterns can cause catastrophic backtracking. Try simplifying the pattern." },
     ],

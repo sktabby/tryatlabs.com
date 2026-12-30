@@ -1,0 +1,5 @@
+/* Long-form text pages: Studio, Terms, Privacy, Contact. */
+.prose { max-width: 760px; line-height: 1.7; }
+.prose h2 { margin: 32px 0 8px; }
+.prose li { margin: 6px 0; }
+.prose a { text-decoration: underline; }
